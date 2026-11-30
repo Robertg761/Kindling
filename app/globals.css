@@ -77,6 +77,8 @@ h1 {
   color: transparent;
   filter: drop-shadow(0 0 22px rgba(255, 107, 44, 0.35));
   padding-bottom: 0.06em;
+  /* Big Shoulders has long descenders and ascenders; tighter than this and wrapped lines touch (the j in "project" hit the k in "picked"). */
+  line-height: 1.04;
 }
 
 .container { width: min(1080px, 100% - 48px); margin-inline: auto; }
