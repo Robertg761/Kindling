@@ -1,0 +1,20 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-11-29T23:35:48Z" },
+  "title": "Kindling website",
+  "launch": { "view": "canvas" },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": { "x": 0, "y": 0, "w": 1440, "h": 2780, "title": "Home", "expand": "fill", "is_interactive": true },
+    "Project.dc.html": { "x": 1520, "y": 0, "w": 1440, "h": 2000, "title": "Project page", "expand": "fill", "is_interactive": true },
+    "Nominate.dc.html": { "x": 3040, "y": 0, "w": 1440, "h": 1500, "title": "Nominate", "expand": "fill", "is_interactive": true },
+    "Hall.dc.html": { "x": 4560, "y": 0, "w": 1440, "h": 1500, "title": "Past picks", "expand": "fill", "is_interactive": true },
+    "About.dc.html": { "x": 6080, "y": 0, "w": 1440, "h": 2500, "title": "How it works", "expand": "fill", "is_interactive": true }
+  },
+  "order": ["Main.dc.html", "Project.dc.html", "Nominate.dc.html", "Hall.dc.html", "About.dc.html"],
+  "notes": {
+    "title": { "x": 0, "y": -300, "text": "Kindling website", "kind": "title1", "maxW": 7520 },
+    "sample": { "x": 7600, "y": 0, "w": 360, "text": "Projects, handles, votes and money amounts are sample data, standing in for what the database and Open Collective supply.\n\nTry it: vote on the Home ballot, and switch the Nominate result between passing and failing in Tweaks.", "fill": "orange" }
+  },
+  "designSystems": []
+}

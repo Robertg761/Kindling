@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How Kindling works</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders:opsz,wght@10..72,100..900&amp;family=Instrument+Sans:wght@400..700&amp;display=swap">
+<style>
+body{margin:0;background:#100c0a}
+a{color:#f4ead9}a:hover{color:#ff7a3d}
+::selection{background:#ff6b2c;color:#1a0d06}
+:focus-visible{outline:2px solid #ffb347;outline-offset:3px;border-radius:2px}
+.nav{text-decoration:none;transition:color .2s}.nav:hover{color:#ffb347 !important;text-decoration:underline;text-underline-offset:6px}
+.btn{transition:box-shadow .25s ease,transform .2s ease,filter .2s ease;cursor:pointer}.btn:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.fire:hover{box-shadow:0 0 0 1px rgba(255,196,107,.7),0 8px 30px rgba(255,107,44,.5)}
+.ghost:hover{box-shadow:0 0 0 1px rgba(255,179,71,.55),0 0 24px rgba(255,107,44,.28)}
+.card{transition:border-color .3s ease,box-shadow .3s ease,transform .3s ease}.card:hover{border-color:rgba(255,140,60,.45) !important;box-shadow:0 18px 40px -18px rgba(255,107,44,.55);transform:translateY(-3px)}
+.num{text-shadow:0 0 24px rgba(255,107,44,.6)}
+.flame{transform-origin:50% 100%;transform-box:fill-box}
+.ember-glow{filter:drop-shadow(0 0 5px rgba(255,140,50,.75))}
+.spark{position:absolute;bottom:0;width:3px;height:3px;border-radius:50%;background:#ffd99a;box-shadow:0 0 6px 2px rgba(255,120,40,.85);opacity:0;pointer-events:none}
+.molten{background-image:linear-gradient(0deg,#ff4d14 0%,#ff8a2b 30%,#ffc46b 60%,#fff3d6 100%);background-size:100% 240%;background-position:0 0;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(255,107,44,.35))}
+.glow{position:absolute;pointer-events:none;border-radius:50%;filter:blur(30px)}
+.coals{background-image:linear-gradient(90deg,#5a1a08,#ff5a1f,#ffb347,#c2370f,#ff7a2b,#ffd27a,#5a1a08);background-size:300% 100%}
+.steps > li{opacity:1}
+@media (prefers-reduced-motion: no-preference){
+.flame{animation:flicker 2.4s ease-in-out infinite}
+.s1{animation:rise1 7s linear infinite}.s2{animation:rise2 8s linear infinite}.s3{animation:rise3 6s linear infinite}
+.molten{animation:molten 5s ease-in-out infinite alternate}
+.glow{animation:breathe 3.4s ease-in-out infinite}
+.coals{animation:coals 7s linear infinite}
+.enter{animation:enter 1s cubic-bezier(.2,.7,.2,1) both}
+.num{animation:smoulder 3s ease-in-out infinite}
+.steps > li:nth-child(2) .num{animation-delay:-.8s}.steps > li:nth-child(3) .num{animation-delay:-1.6s}.steps > li:nth-child(4) .num{animation-delay:-2.2s}
+}
+@keyframes flicker{0%,100%{transform:scale(1,1)}25%{transform:scale(.94,1.05)}40%{transform:scale(.9,1.1)}70%{transform:scale(1.06,.94)}}
+@keyframes rise1{0%{transform:translate(0,0) scale(1);opacity:0}10%{opacity:1}50%{transform:translate(16px,-190px) scale(.8)}100%{transform:translate(-8px,-400px) scale(.2);opacity:0}}
+@keyframes rise2{0%{transform:translate(0,0) scale(1);opacity:0}12%{opacity:.9}55%{transform:translate(-22px,-230px) scale(.7)}100%{transform:translate(10px,-440px) scale(.2);opacity:0}}
+@keyframes rise3{0%{transform:translate(0,0) scale(1);opacity:0}15%{opacity:1}100%{transform:translate(34px,-320px) scale(.3);opacity:0}}
+@keyframes molten{0%{background-position:0 0}100%{background-position:0 100%}}
+@keyframes breathe{0%,100%{opacity:.75;transform:scale(1)}30%{opacity:.6}55%{opacity:1;transform:scale(1.07)}80%{opacity:.85}}
+@keyframes coals{0%{background-position:0% 0}100%{background-position:300% 0}}
+@keyframes smoulder{0%,100%{text-shadow:0 0 18px rgba(255,107,44,.45)}50%{text-shadow:0 0 34px rgba(255,140,50,.85)}}
+@keyframes enter{0%{opacity:0;transform:translateY(18px);filter:blur(6px)}100%{opacity:1;transform:none;filter:none}}
+</style>
+</helmet>
+<div style="position: relative; overflow: hidden; min-height: 100vh; background: #100c0a; color: #f4ead9; font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; font-size: 16px; line-height: 1.55; display: flex; flex-direction: column">
+
+<div aria-hidden="true" style="position: absolute; inset: 0; z-index: 0; pointer-events: none">
+<span class="glow" style="left: -6%; top: 60px; width: 80%; height: 640px; background: radial-gradient(closest-side, rgba(255,95,30,0.22), rgba(255,95,30,0))"></span>
+<span style="position: absolute; left: 50%; bottom: -300px; width: 1600px; height: 600px; margin-left: -800px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,90,30,0.18), rgba(255,90,30,0))"></span>
+<sc-if value="{{ sparks }}" hint-placeholder-val="{{ true }}">
+<span class="spark s1" style="left: 5%; bottom: 66%; animation-duration: 8s; animation-delay: -1s"></span>
+<span class="spark s2" style="left: 12%; bottom: 70%; animation-duration: 9s; animation-delay: -5s; width: 4px; height: 4px"></span>
+<span class="spark s3" style="left: 20%; bottom: 64%; animation-duration: 7s; animation-delay: -3s"></span>
+<span class="spark s1" style="left: 28%; bottom: 68%; animation-duration: 10s; animation-delay: -7s; width: 2px; height: 2px"></span>
+<span class="spark s2" style="left: 37%; bottom: 65%; animation-duration: 8.5s; animation-delay: -2s"></span>
+<span class="spark s3" style="left: 46%; bottom: 71%; animation-duration: 7.5s; animation-delay: -6s; width: 2px; height: 2px"></span>
+<span class="spark s1" style="left: 55%; bottom: 67%; animation-duration: 9.5s; animation-delay: -4s"></span>
+<span class="spark s2" style="left: 82%; bottom: 40%; animation-duration: 13s; animation-delay: -9s; width: 2px; height: 2px"></span>
+<span class="spark s3" style="left: 92%; bottom: 20%; animation-duration: 12s; animation-delay: -2s"></span>
+<span class="spark s1" style="left: 8%; bottom: 30%; animation-duration: 14s; animation-delay: -10s; width: 2px; height: 2px"></span>
+</sc-if>
+</div>
+
+<header style="position: relative; z-index: 2; border-bottom: 1px solid rgba(244,234,217,0.1); background: rgba(16,12,10,0.72)">
+<div style="max-width: 1180px; margin: 0 auto; padding: 14px clamp(16px, 4vw, 40px); box-sizing: border-box; min-height: 72px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px">
+<a href="Main.dc.html" aria-label="Kindling home" style="display: inline-flex; align-items: flex-end; gap: 8px; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 900; font-size: 32px; line-height: 1; text-decoration: none; color: #f4ead9"><svg class="ember-glow" width="10" height="32" viewBox="0 0 10 36" aria-hidden="true"><rect x="3.5" y="12" width="3" height="24" rx="0.6" fill="#d8b98a"></rect><ellipse cx="5" cy="11" rx="3.1" ry="4" fill="#3a2a22"></ellipse><g class="flame"><path d="M5 0.5C6.8 3.2 8.4 5 8.4 7.3 8.4 9.4 6.9 10.8 5 10.8S1.6 9.4 1.6 7.3C1.6 5 3.2 3.2 5 0.5Z" fill="#f2a33a"></path><path d="M5 4.6C5.9 6 6.6 6.9 6.6 8 6.6 9 5.9 9.7 5 9.7S3.4 9 3.4 8C3.4 6.9 4.1 6 5 4.6Z" fill="#ffe2a8"></path></g></svg>Kindling</a>
+<nav aria-label="Main" style="flex: 1 1 380px; display: flex; flex-wrap: wrap; gap: 6px 24px">
+<a class="nav" href="Main.dc.html" style="color: #c9bba5; font-weight: 500">Vote</a>
+<a class="nav" href="Nominate.dc.html" style="color: #c9bba5; font-weight: 500">Nominate</a>
+<a class="nav" href="#subscribe" style="color: #c9bba5; font-weight: 500">Subscribe</a>
+<a class="nav" href="Hall.dc.html" style="color: #c9bba5; font-weight: 500">Past picks</a>
+<a class="nav" href="About.dc.html" aria-current="page" style="color: #f4ead9; font-weight: 600; text-decoration: underline; text-decoration-color: #ff6b2c; text-decoration-thickness: 2px; text-underline-offset: 6px">How it works</a>
+</nav>
+<a class="btn ghost" href="#" style="display: inline-flex; align-items: center; min-height: 44px; padding: 8px 14px; box-sizing: border-box; border: 1.5px solid rgba(244,234,217,0.7); border-radius: 4px; color: #f4ead9; font-weight: 600; font-size: 14px; text-decoration: none">Sign in with GitHub</a>
+</div>
+</header>
+
+<main style="position: relative; z-index: 1; flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: 64px clamp(16px, 4vw, 40px) 0; box-sizing: border-box">
+
+<p class="enter" style="margin: 0 0 16px; font-weight: 600; color: #ffc46b">How it works</p>
+<h1 class="molten" style="margin: 0; padding-bottom: 0.06em; max-width: 14ch; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: clamp(64px, 9vw, 124px); line-height: 0.88">Kindling never touches the money.</h1>
+<p class="enter" style="margin: 28px 0 0; max-width: 54ch; font-size: 21px; line-height: 1.5; color: #e6d9c4; animation-delay: 0.2s">Subscribers pay the Kindling collective on Open Collective. Its fiscal host, Open Source Collective, holds the money and pays each Pick through a public expense. Kindling only reads the balance and who's subscribed. Funding buttons on project pages go straight to the project.</p>
+
+<section aria-labelledby="steps-title" style="margin-top: 88px">
+<h2 id="steps-title" style="margin: 0; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 52px; line-height: 1">A month on Kindling</h2>
+<ol class="steps" style="list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+<li class="card" style="padding: 24px; background: #1a1310; border: 1px solid rgba(244,234,217,0.1); border-radius: 6px; display: flex; flex-direction: column; gap: 10px">
+<span class="num" aria-hidden="true" style="font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 68px; line-height: 0.9; color: #ff7a3d">1</span>
+<h3 style="margin: 0; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 30px; line-height: 1">Nominate</h3>
+<p style="margin: 0; color: #c9bba5">Members sign in with GitHub and suggest up to 3 public repos a month. Each one needs a recent push and a funding link. The operator approves them for the ballot.</p>
+</li>
+<li class="card" style="padding: 24px; background: #1a1310; border: 1px solid rgba(244,234,217,0.1); border-radius: 6px; display: flex; flex-direction: column; gap: 10px">
+<span class="num" aria-hidden="true" style="font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 68px; line-height: 0.9; color: #ff7a3d">2</span>
+<h3 style="margin: 0; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 30px; line-height: 1">Vote</h3>
+<p style="margin: 0; color: #c9bba5">Subscribers get one vote a month and can change it until the 1st. Every vote counts the same, whatever you pay.</p>
+</li>
+<li class="card" style="padding: 24px; background: #1a1310; border: 1px solid rgba(244,234,217,0.1); border-radius: 6px; display: flex; flex-direction: column; gap: 10px">
+<span class="num" aria-hidden="true" style="font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 68px; line-height: 0.9; color: #ff7a3d">3</span>
+<h3 style="margin: 0; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 30px; line-height: 1">Close</h3>
+<p style="margin: 0; color: #c9bba5">On the 1st the vote closes. Every $200 in the pot is one Pick, taken from the top. Projects that didn't win carry over with their votes reset.</p>
+</li>
+<li class="card" style="position: relative; overflow: hidden; padding: 24px; background: #221812; border: 1px solid rgba(255,140,60,0.35); border-radius: 6px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 20px 50px -26px rgba(255,90,30,0.7)">
+<span class="glow" aria-hidden="true" style="left: -20%; bottom: -60%; width: 140%; height: 110%; background: radial-gradient(closest-side, rgba(255,100,30,0.32), rgba(255,100,30,0))"></span>
+<span class="num" aria-hidden="true" style="position: relative; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 68px; line-height: 0.9; color: #ffc46b">4</span>
+<h3 style="position: relative; margin: 0; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 30px; line-height: 1">Paid in the open</h3>
+<p style="position: relative; margin: 0; color: #e6d9c4">Open Collective pays each Pick $200 as a public expense. Anyone can see who got what, and when.</p>
+</li>
+</ol>
+</section>
+
+<section aria-labelledby="pot-title" style="margin-top: 88px; padding-top: 32px; border-top: 2px solid rgba(244,234,217,0.8)">
+<h2 id="pot-title" style="margin: 0; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 52px; line-height: 1">How the pot is counted</h2>
+<p style="margin: 10px 0 0; max-width: 60ch; color: #c9bba5">When a month closes, Kindling reads the collective's balance and works out what's free to give away.</p>
+<div style="margin-top: 32px; display: flex; flex-wrap: wrap; align-items: stretch; gap: 12px">
+<div style="flex: 1 1 200px; padding: 20px; background: #1a1310; border: 1px solid rgba(244,234,217,0.1); border-radius: 6px">
+<p style="margin: 0; font-weight: 600">Balance</p>
+<p style="margin: 4px 0 0; font-size: 15px; color: #c9bba5">What's in the collective, after card and host fees.</p>
+</div>
+<span aria-hidden="true" style="flex: 0 0 auto; align-self: center; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 44px; line-height: 1; color: #a8998a">−</span>
+<div style="flex: 1 1 200px; padding: 20px; background: #1a1310; border: 1px solid rgba(244,234,217,0.1); border-radius: 6px">
+<p style="margin: 0; font-weight: 600">Already owed</p>
+<p style="margin: 4px 0 0; font-size: 15px; color: #c9bba5">Prizes and operator shares that haven't been paid yet.</p>
+</div>
+<span aria-hidden="true" style="flex: 0 0 auto; align-self: center; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 44px; line-height: 1; color: #a8998a">−</span>
+<div style="flex: 1 1 200px; padding: 20px; background: #1a1310; border: 1px solid rgba(244,234,217,0.1); border-radius: 6px">
+<p style="margin: 0; font-weight: 600">Operator share</p>
+<p style="margin: 4px 0 0; font-size: 15px; color: #c9bba5">5% of the month's income after fees.</p>
+</div>
+<span aria-hidden="true" style="flex: 0 0 auto; align-self: center; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 44px; line-height: 1; color: #ffc46b">=</span>
+<div style="position: relative; overflow: hidden; flex: 1 1 200px; padding: 20px; background: #221812; border: 1px solid rgba(255,140,60,0.45); border-radius: 6px; box-shadow: 0 0 40px -10px rgba(255,107,44,0.6)">
+<span class="glow" aria-hidden="true" style="left: -30%; bottom: -80%; width: 160%; height: 140%; background: radial-gradient(closest-side, rgba(255,100,30,0.35), rgba(255,100,30,0))"></span>
+<p style="position: relative; margin: 0; font-weight: 700; color: #ffc46b">The pot</p>
+<p style="position: relative; margin: 4px 0 0; font-size: 15px; color: #e6d9c4">Every $200 of it is one Pick. Anything under $200 rolls over.</p>
+</div>
+</div>
+<div aria-hidden="true" class="coals" style="margin-top: 20px; height: 3px; max-width: 100%; border-radius: 2px; box-shadow: 0 0 16px rgba(255,107,44,0.45)"></div>
+<p style="margin: 20px 0 0; max-width: 64ch; color: #c9bba5">Ties at the cutoff go to the project that reached its count first. After a paid win, a project sits out the next 12 months.</p>
+</section>
+
+<section aria-labelledby="share-title" style="margin-top: 72px; display: flex; flex-wrap: wrap; gap: 32px 72px">
+<div style="flex: 1 1 380px; min-width: 0">
+<h2 id="share-title" style="margin: 0; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 36px; line-height: 1">The operator's 5%</h2>
+<p style="margin: 12px 0 0; color: #c9bba5">Robert runs Kindling and keeps 5% of income after fees for doing it. It's paid as a public expense like everything else. The share will be reviewed at 200 subscribers, with a month's notice before any change.</p>
+</div>
+<div style="flex: 1 1 380px; min-width: 0">
+<h2 style="margin: 0; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 36px; line-height: 1">Practice rounds</h2>
+<p style="margin: 12px 0 0; color: #c9bba5">Before money is switched on, any member whose GitHub account is at least 30 days old can vote. Each month ends with one Pick and no prize, and practice Picks can be nominated again right away.</p>
+</div>
+</section>
+
+<section id="subscribe" aria-labelledby="sub-title" style="margin-top: 88px; display: grid; grid-template-columns: 22px minmax(0, 1fr); background: #1a1310; color: #f4ead9; border: 1px solid rgba(255,140,60,0.22); border-radius: 6px; overflow: hidden; box-shadow: 0 40px 100px -40px rgba(255,90,30,0.45)">
+<div aria-hidden="true" style="background: repeating-linear-gradient(-60deg, rgba(0,0,0,0.38) 0 2px, transparent 2px 6px), #4a3426"></div>
+<div style="position: relative; overflow: hidden; padding: clamp(24px, 4.5vw, 56px)">
+<div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none">
+<span class="glow" style="left: -10%; bottom: -60%; width: 70%; height: 110%; background: radial-gradient(closest-side, rgba(255,90,25,0.45), rgba(255,90,25,0))"></span>
+<span class="glow" style="right: -10%; bottom: -70%; width: 55%; height: 100%; background: radial-gradient(closest-side, rgba(255,170,60,0.28), rgba(255,170,60,0)); animation-delay: -1.5s"></span>
+<sc-if value="{{ sparks }}" hint-placeholder-val="{{ true }}">
+<span class="spark s1" style="left: 5%; animation-duration: 6s; animation-delay: -1s"></span>
+<span class="spark s2" style="left: 13%; animation-duration: 7.5s; animation-delay: -4s; width: 4px; height: 4px"></span>
+<span class="spark s3" style="left: 22%; animation-duration: 5.5s; animation-delay: -2.5s"></span>
+<span class="spark s1" style="left: 31%; animation-duration: 8s; animation-delay: -6s; width: 2px; height: 2px"></span>
+<span class="spark s2" style="left: 42%; animation-duration: 6.5s; animation-delay: -0.5s"></span>
+<span class="spark s3" style="left: 55%; animation-duration: 7s; animation-delay: -3.5s"></span>
+<span class="spark s1" style="left: 67%; animation-duration: 5.8s; animation-delay: -5s; width: 4px; height: 4px"></span>
+<span class="spark s2" style="left: 78%; animation-duration: 8.5s; animation-delay: -2s"></span>
+<span class="spark s3" style="left: 89%; animation-duration: 6.2s; animation-delay: -4.4s; width: 2px; height: 2px"></span>
+<span class="spark s1" style="left: 96%; animation-duration: 7.2s; animation-delay: -1.6s"></span>
+</sc-if>
+</div>
+<div style="position: relative; display: flex; flex-wrap: wrap; gap: 36px 64px; align-items: flex-start">
+<div style="flex: 999 1 420px; min-width: 0">
+<p style="margin: 0 0 12px; font-weight: 600; color: #ffc46b">Subscribe</p>
+<h2 id="sub-title" class="molten" style="margin: 0; padding-bottom: 0.06em; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: clamp(52px, 6vw, 84px); line-height: 0.9">$5 a month, one vote.</h2>
+<p style="margin: 18px 0 0; max-width: 44ch; font-size: 19px; color: #e6d9c4">Pay more if you like. It grows the pot, but your vote counts the same as everyone else's.</p>
+<div style="margin-top: 28px; display: flex; flex-wrap: wrap; gap: 10px">
+<a class="btn fire" href="#" style="display: inline-flex; align-items: center; min-height: 52px; padding: 12px 22px; box-sizing: border-box; border-radius: 4px; background: #ff6b2c; border: 1.5px solid #ff6b2c; color: #1a0d06; font-weight: 700; font-size: 19px; text-decoration: none">Subscribe on Open Collective</a>
+<a class="btn ghost" href="#" style="display: inline-flex; align-items: center; min-height: 52px; padding: 12px 22px; box-sizing: border-box; border-radius: 4px; border: 1.5px solid rgba(244,234,217,0.7); color: #f4ead9; font-weight: 600; font-size: 19px; text-decoration: none">Link my profile</a>
+</div>
+</div>
+<ol style="flex: 1 1 320px; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 18px">
+<li style="display: flex; gap: 14px; align-items: flex-start"><span aria-hidden="true" style="flex: none; width: 32px; height: 32px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid #ffc46b; color: #ffc46b; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; box-shadow: 0 0 14px rgba(255,150,50,0.35)">1</span><p style="margin: 4px 0 0">Subscribe to the Kindling collective on Open Collective.</p></li>
+<li style="display: flex; gap: 14px; align-items: flex-start"><span aria-hidden="true" style="flex: none; width: 32px; height: 32px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid #ffc46b; color: #ffc46b; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; box-shadow: 0 0 14px rgba(255,150,50,0.35)">2</span><p style="margin: 4px 0 0">Add your GitHub profile link to your Open Collective profile.</p></li>
+<li style="display: flex; gap: 14px; align-items: flex-start"><span aria-hidden="true" style="flex: none; width: 32px; height: 32px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid #ffc46b; color: #ffc46b; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; box-shadow: 0 0 14px rgba(255,150,50,0.35)">3</span><p style="margin: 4px 0 0">Sign in here and link it. Kindling checks the two match, and your vote counts from then on.</p></li>
+</ol>
+</div>
+</div>
+</section>
+</main>
+
+<footer style="position: relative; z-index: 1; margin-top: 96px">
+<div class="coals" aria-hidden="true" style="height: 4px; box-shadow: 0 0 22px 3px rgba(255,107,44,0.45)"></div>
+<div style="max-width: 1180px; margin: 0 auto; padding: 24px clamp(16px, 4vw, 40px) 32px; box-sizing: border-box; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; font-size: 14px; color: #c9bba5">
+<span>Subscriber money is held and paid out by Open Collective, in public. Kindling keeps 5% after fees.</span>
+<span style="display: flex; gap: 20px"><a href="About.dc.html" style="color: #c9bba5">How it works</a><a href="Hall.dc.html" style="color: #c9bba5">Past picks</a></span>
+</div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"sparks":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":2500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { sparks: this.props.sparks ?? true };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kindling home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders:opsz,wght@10..72,100..900&amp;family=Instrument+Sans:wght@400..700&amp;display=swap">
+<style>
+body{margin:0;background:#100c0a}
+a{color:#f4ead9}a:hover{color:#ff7a3d}
+::selection{background:#ff6b2c;color:#1a0d06}
+:focus-visible{outline:2px solid #ffb347;outline-offset:3px;border-radius:2px}
+.nav{text-decoration:none;transition:color .2s}.nav:hover{color:#ffb347 !important;text-decoration:underline;text-underline-offset:6px}
+.btn{transition:box-shadow .25s ease,transform .2s ease,filter .2s ease;cursor:pointer}.btn:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.fire:hover{box-shadow:0 0 0 1px rgba(255,196,107,.7),0 8px 30px rgba(255,107,44,.5)}
+.ghost:hover{box-shadow:0 0 0 1px rgba(255,179,71,.55),0 0 24px rgba(255,107,44,.28)}
+.plain{text-decoration:none}.plain:hover{text-decoration:underline;text-underline-offset:4px}
+.row{transition:background-color .3s ease}.row:hover{background-color:rgba(255,140,60,.045)}
+input::placeholder{color:#a8998a}
+input:focus{outline:none;border-color:#ff6b2c !important;box-shadow:0 0 0 3px rgba(255,107,44,.25)}
+.flame{transform-origin:50% 100%;transform-box:fill-box}
+.ember-glow{filter:drop-shadow(0 0 5px rgba(255,140,50,.75))}
+.spark{position:absolute;bottom:0;width:3px;height:3px;border-radius:50%;background:#ffd99a;box-shadow:0 0 6px 2px rgba(255,120,40,.85);opacity:0;pointer-events:none}
+.bspark{position:absolute;left:-1.5px;top:-1.5px;width:3px;height:3px;border-radius:50%;background:#ffe9bf;box-shadow:0 0 6px 2px rgba(255,140,50,.9);opacity:0}
+.molten{background-image:linear-gradient(0deg,#ff4d14 0%,#ff8a2b 30%,#ffc46b 60%,#fff3d6 100%);background-size:100% 240%;background-position:0 0;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(255,107,44,.35))}
+.glow{position:absolute;pointer-events:none;border-radius:50%;filter:blur(30px)}
+.coals{background-image:linear-gradient(90deg,#5a1a08,#ff5a1f,#ffb347,#c2370f,#ff7a2b,#ffd27a,#5a1a08);background-size:300% 100%}
+.tip{opacity:1}
+.twinkle{transform-origin:50% 50%;filter:drop-shadow(0 0 8px rgba(255,180,80,.6))}
+.pulse{box-shadow:0 0 0 0 rgba(255,107,44,.7)}
+@media (prefers-reduced-motion: no-preference){
+.twinkle{animation:twinkle 3.6s ease-in-out infinite}
+.pulse{animation:pulse 2s ease-out infinite}
+.flame{animation:flicker 2.4s ease-in-out infinite}
+.ignite{animation:ignite .7s cubic-bezier(.2,.8,.2,1) both,flicker 2.4s ease-in-out .7s infinite}
+.bspark{animation:burst .75s ease-out .1s both}
+.s1{animation:rise1 7s linear infinite}.s2{animation:rise2 8s linear infinite}.s3{animation:rise3 6s linear infinite}
+.molten{animation:molten 5s ease-in-out infinite alternate}
+.glow{animation:breathe 3.4s ease-in-out infinite}
+.coals{animation:coals 7s linear infinite}
+.tip{animation:tip 1.1s ease-in-out infinite}
+.enter{animation:enter 1s cubic-bezier(.2,.7,.2,1) both}
+}
+@keyframes flicker{0%,100%{transform:scale(1,1)}25%{transform:scale(.94,1.05)}40%{transform:scale(.9,1.1)}70%{transform:scale(1.06,.94)}}
+@keyframes ignite{0%{transform:scale(.1,.1);opacity:0}35%{transform:scale(1.45,1.6);opacity:1}100%{transform:scale(1,1);opacity:1}}
+@keyframes burst{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-30px) scale(.3);opacity:0}}
+@keyframes rise1{0%{transform:translate(0,0) scale(1);opacity:0}10%{opacity:1}50%{transform:translate(16px,-190px) scale(.8)}100%{transform:translate(-8px,-400px) scale(.2);opacity:0}}
+@keyframes rise2{0%{transform:translate(0,0) scale(1);opacity:0}12%{opacity:.9}55%{transform:translate(-22px,-230px) scale(.7)}100%{transform:translate(10px,-440px) scale(.2);opacity:0}}
+@keyframes rise3{0%{transform:translate(0,0) scale(1);opacity:0}15%{opacity:1}100%{transform:translate(34px,-320px) scale(.3);opacity:0}}
+@keyframes molten{0%{background-position:0 0}100%{background-position:0 100%}}
+@keyframes breathe{0%,100%{opacity:.75;transform:scale(1)}30%{opacity:.6}55%{opacity:1;transform:scale(1.07)}80%{opacity:.85}}
+@keyframes coals{0%{background-position:0% 0}100%{background-position:300% 0}}
+@keyframes twinkle{0%,100%{transform:scale(1) rotate(0deg)}50%{transform:scale(1.1) rotate(10deg)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,107,44,.7)}100%{box-shadow:0 0 0 12px rgba(255,107,44,0)}}
+@keyframes tip{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.75)}}
+@keyframes enter{0%{opacity:0;transform:translateY(18px);filter:blur(6px)}100%{opacity:1;transform:none;filter:none}}
+</style>
+</helmet>
+<div style="position: relative; overflow: hidden; min-height: 100vh; background: #100c0a; color: #f4ead9; font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; font-size: 16px; line-height: 1.55; display: flex; flex-direction: column">
+
+<div aria-hidden="true" style="position: absolute; inset: 0; z-index: 0; pointer-events: none">
+<span style="position: absolute; left: 50%; bottom: -300px; width: 1600px; height: 600px; margin-left: -800px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,90,30,0.18), rgba(255,90,30,0))"></span>
+<span style="position: absolute; left: -300px; top: 900px; width: 700px; height: 700px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,120,40,0.06), rgba(255,120,40,0))"></span>
+<sc-if value="{{ sparks }}" hint-placeholder-val="{{ true }}">
+<span class="spark s1" style="left: 4%; bottom: 6%; animation-duration: 12s; animation-delay: -3s"></span>
+<span class="spark s2" style="left: 12%; bottom: 22%; animation-duration: 14s; animation-delay: -8s"></span>
+<span class="spark s3" style="left: 19%; bottom: 3%; animation-duration: 10s; animation-delay: -1s"></span>
+<span class="spark s1" style="left: 31%; bottom: 40%; animation-duration: 15s; animation-delay: -11s; width: 2px; height: 2px"></span>
+<span class="spark s2" style="left: 44%; bottom: 8%; animation-duration: 11s; animation-delay: -5s"></span>
+<span class="spark s3" style="left: 57%; bottom: 30%; animation-duration: 13s; animation-delay: -2s; width: 2px; height: 2px"></span>
+<span class="spark s1" style="left: 66%; bottom: 4%; animation-duration: 12s; animation-delay: -9s; width: 4px; height: 4px"></span>
+<span class="spark s2" style="left: 75%; bottom: 55%; animation-duration: 16s; animation-delay: -4s; width: 2px; height: 2px"></span>
+<span class="spark s3" style="left: 83%; bottom: 12%; animation-duration: 10s; animation-delay: -6s"></span>
+<span class="spark s1" style="left: 91%; bottom: 35%; animation-duration: 14s; animation-delay: -12s"></span>
+<span class="spark s2" style="left: 97%; bottom: 2%; animation-duration: 12s; animation-delay: -7s"></span>
+<span class="spark s3" style="left: 2%; bottom: 70%; animation-duration: 15s; animation-delay: -10s; width: 2px; height: 2px"></span>
+</sc-if>
+</div>
+
+<header style="position: relative; z-index: 2; border-bottom: 1px solid rgba(244,234,217,0.1); background: rgba(16,12,10,0.72)">
+<div style="max-width: 1180px; margin: 0 auto; padding: 14px clamp(16px, 4vw, 40px); box-sizing: border-box; min-height: 72px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px">
+<a href="Main.dc.html" aria-label="Kindling home" style="display: inline-flex; align-items: flex-end; gap: 8px; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 900; font-size: 32px; line-height: 1; text-decoration: none; color: #f4ead9"><svg class="ember-glow" width="10" height="32" viewBox="0 0 10 36" aria-hidden="true"><rect x="3.5" y="12" width="3" height="24" rx="0.6" fill="#d8b98a"></rect><ellipse cx="5" cy="11" rx="3.1" ry="4" fill="#3a2a22"></ellipse><g class="flame"><path d="M5 0.5C6.8 3.2 8.4 5 8.4 7.3 8.4 9.4 6.9 10.8 5 10.8S1.6 9.4 1.6 7.3C1.6 5 3.2 3.2 5 0.5Z" fill="#f2a33a"></path><path d="M5 4.6C5.9 6 6.6 6.9 6.6 8 6.6 9 5.9 9.7 5 9.7S3.4 9 3.4 8C3.4 6.9 4.1 6 5 4.6Z" fill="#ffe2a8"></path></g></svg>Kindling</a>
+<nav aria-label="Main" style="flex: 1 1 380px; display: flex; flex-wrap: wrap; gap: 6px 24px">
+<a class="nav" href="#vote" aria-current="page" style="color: #f4ead9; font-weight: 600; text-decoration: underline; text-decoration-color: #ff6b2c; text-decoration-thickness: 2px; text-underline-offset: 6px">Vote</a>
+<a class="nav" href="Nominate.dc.html" style="color: #c9bba5; font-weight: 500">Nominate</a>
+<a class="nav" href="About.dc.html" style="color: #c9bba5; font-weight: 500">Subscribe</a>
+<a class="nav" href="Hall.dc.html" style="color: #c9bba5; font-weight: 500">Past picks</a>
+<a class="nav" href="About.dc.html" style="color: #c9bba5; font-weight: 500">How it works</a>
+</nav>
+<sc-if value="{{ isSub }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 10px">
+<span aria-hidden="true" style="width: 28px; height: 28px; box-sizing: border-box; border-radius: 50%; background: #2a201a; border: 1px solid rgba(255,196,107,0.4); color: #ffc46b; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">JM</span>
+<span style="font-size: 14px; color: #c9bba5">jmarlow</span>
+<button type="button" style="background: none; border: none; padding: 10px 4px; min-height: 44px; font: inherit; font-size: 14px; font-weight: 500; color: #c9bba5; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">Sign out</button>
+</div>
+</sc-if>
+<sc-if value="{{ isVisitor }}" hint-placeholder-val="{{ false }}">
+<a class="btn ghost" href="#" style="display: inline-flex; align-items: center; min-height: 44px; padding: 8px 14px; box-sizing: border-box; border: 1.5px solid rgba(244,234,217,0.7); border-radius: 4px; color: #f4ead9; font-weight: 600; font-size: 14px; text-decoration: none">Sign in with GitHub</a>
+</sc-if>
+</div>
+</header>
+
+<main style="position: relative; z-index: 1; flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: 48px clamp(16px, 4vw, 40px) 0; box-sizing: border-box">
+
+<div style="display: flex; flex-direction: column; gap: 20px">
+<section aria-labelledby="pick-title" style="display: grid; grid-template-columns: 22px minmax(0, 1fr); background: #1a1310; color: #f4ead9; border: 1px solid rgba(255,140,60,0.22); border-radius: 6px; overflow: hidden; box-shadow: 0 40px 100px -40px rgba(255,90,30,0.45)">
+<div aria-hidden="true" style="background: repeating-linear-gradient(-60deg, rgba(0,0,0,0.38) 0 2px, transparent 2px 6px), #4a3426"></div>
+<div style="position: relative; overflow: hidden; padding: clamp(24px, 4.5vw, 56px)">
+<div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none">
+<span class="glow" style="left: -12%; bottom: -55%; width: 75%; height: 95%; background: radial-gradient(closest-side, rgba(255,90,25,0.5), rgba(255,90,25,0))"></span>
+<span class="glow" style="right: -8%; bottom: -60%; width: 60%; height: 90%; background: radial-gradient(closest-side, rgba(255,170,60,0.32), rgba(255,170,60,0)); animation-delay: -1.4s"></span>
+<span class="glow" style="right: 8%; top: -30%; width: 34%; height: 60%; background: radial-gradient(closest-side, rgba(255,120,40,0.14), rgba(255,120,40,0)); animation-delay: -2.2s"></span>
+<sc-if value="{{ sparks }}" hint-placeholder-val="{{ true }}">
+<span class="spark s1" style="left: 4%; animation-duration: 6s; animation-delay: -1s"></span>
+<span class="spark s2" style="left: 9%; bottom: 8%; animation-duration: 7.5s; animation-delay: -4s"></span>
+<span class="spark s3" style="left: 14%; animation-duration: 5.5s; animation-delay: -2.5s"></span>
+<span class="spark s1" style="left: 21%; bottom: 4%; animation-duration: 8s; animation-delay: -6s; width: 4px; height: 4px"></span>
+<span class="spark s2" style="left: 27%; animation-duration: 6.5s; animation-delay: -0.5s"></span>
+<span class="spark s3" style="left: 33%; bottom: 12%; animation-duration: 7s; animation-delay: -3.5s; width: 2px; height: 2px"></span>
+<span class="spark s1" style="left: 40%; animation-duration: 5.8s; animation-delay: -5s"></span>
+<span class="spark s2" style="left: 47%; bottom: 6%; animation-duration: 8.5s; animation-delay: -2s; width: 4px; height: 4px"></span>
+<span class="spark s3" style="left: 53%; animation-duration: 6.2s; animation-delay: -4.4s"></span>
+<span class="spark s1" style="left: 60%; bottom: 10%; animation-duration: 7.2s; animation-delay: -1.6s; width: 2px; height: 2px"></span>
+<span class="spark s2" style="left: 66%; animation-duration: 5.4s; animation-delay: -3s"></span>
+<span class="spark s3" style="left: 72%; bottom: 3%; animation-duration: 8.8s; animation-delay: -7s; width: 4px; height: 4px"></span>
+<span class="spark s1" style="left: 78%; animation-duration: 6.6s; animation-delay: -2.2s"></span>
+<span class="spark s2" style="left: 84%; bottom: 14%; animation-duration: 7.8s; animation-delay: -5.6s"></span>
+<span class="spark s3" style="left: 90%; animation-duration: 5.9s; animation-delay: -0.9s"></span>
+<span class="spark s1" style="left: 96%; bottom: 7%; animation-duration: 7.4s; animation-delay: -3.8s; width: 2px; height: 2px"></span>
+</sc-if>
+</div>
+<div style="position: relative">
+<p class="enter" style="margin: 0 0 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; color: #ffc46b; font-weight: 600"><span>November 2026 Pick</span><span aria-hidden="true">·</span><span>$200 prize, paid through Open Collective</span></p>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 36px 64px">
+<div style="flex: 999 1 520px; min-width: 0">
+<span class="enter" style="display: block; margin-bottom: 4px; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-size: 32px; font-weight: 600; line-height: 1; color: #d8b98a; animation-delay: 0.08s">marrow-dev /</span>
+<h1 id="pick-title" class="molten" style="margin: 0; padding-bottom: 0.06em; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: clamp(72px, 11vw, 150px); line-height: 0.88; overflow-wrap: anywhere"><a href="Project.dc.html" style="color: inherit; text-decoration: none">tidepool</a></h1>
+<p class="enter" style="margin: 22px 0 0; max-width: 44ch; font-size: 21px; line-height: 1.45; color: #e6d9c4; animation-delay: 0.25s">Background jobs on plain Postgres. No Redis, no broker: one table and a worker.</p>
+<dl class="enter" style="margin: 26px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 0; animation-delay: 0.3s">
+<div style="display: flex; align-items: center; gap: 12px; padding-right: 26px">
+<svg class="twinkle" width="36" height="36" viewBox="0 0 24 24" fill="rgba(255,196,107,0.2)" stroke="#ffc46b" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8l2.8 5.7 6.3.9-4.6 4.4 1.1 6.2L12 17l-5.6 3 1.1-6.2-4.6-4.4 6.3-.9L12 2.8z"></path></svg>
+<div style="display: flex; flex-direction: column-reverse"><dt style="font-size: 13px; font-weight: 600; color: #c9bba5">GitHub stars</dt><dd style="margin: 0; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 40px; line-height: 1; color: #fff3d6; text-shadow: 0 0 20px rgba(255,150,50,0.45)">4,812</dd></div>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 0 26px; border-left: 1px solid rgba(244,234,217,0.16)">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffc46b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>
+<div style="display: flex; flex-direction: column-reverse"><dt style="font-size: 13px; font-weight: 600; color: #c9bba5">Language</dt><dd style="margin: 0; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 40px; line-height: 1; color: #fff3d6">Go</dd></div>
+</div>
+<div style="display: flex; align-items: center; gap: 14px; padding-left: 26px; border-left: 1px solid rgba(244,234,217,0.16)">
+<span class="pulse" aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #ff6b2c"></span>
+<div style="display: flex; flex-direction: column-reverse"><dt style="font-size: 13px; font-weight: 600; color: #c9bba5">Last push</dt><dd style="margin: 0; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 40px; line-height: 1; color: #fff3d6">2 days ago</dd></div>
+</div>
+</dl>
+<div class="enter" style="margin-top: 30px; display: flex; flex-wrap: wrap; gap: 10px; animation-delay: 0.4s">
+<a class="btn fire" href="#" style="display: inline-flex; align-items: center; min-height: 52px; padding: 12px 22px; box-sizing: border-box; border-radius: 4px; background: #ff6b2c; border: 1.5px solid #ff6b2c; color: #1a0d06; font-weight: 700; font-size: 19px; text-decoration: none">Sponsor on GitHub</a>
+<a class="btn ghost" href="#" style="display: inline-flex; align-items: center; min-height: 52px; padding: 12px 22px; box-sizing: border-box; border-radius: 4px; border: 1.5px solid rgba(244,234,217,0.7); color: #f4ead9; font-weight: 600; font-size: 19px; text-decoration: none">Back on Open Collective</a>
+</div>
+</div>
+<div style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 12px">
+<div class="ember-glow" role="img" aria-label="23 votes" style="display: flex; align-items: flex-end; gap: 6px; min-height: 64px">
+<svg width="18" height="64" viewBox="0 0 10 36" aria-hidden="true"><rect x="3.5" y="12" width="3" height="24" rx="0.6" fill="#d8b98a"></rect><ellipse cx="5" cy="11" rx="3.1" ry="4" fill="#3a2a22"></ellipse><g class="flame" style="animation-delay: 0s"><path d="M5 0.5C6.8 3.2 8.4 5 8.4 7.3 8.4 9.4 6.9 10.8 5 10.8S1.6 9.4 1.6 7.3C1.6 5 3.2 3.2 5 0.5Z" fill="#f2a33a"></path><path d="M5 4.6C5.9 6 6.6 6.9 6.6 8 6.6 9 5.9 9.7 5 9.7S3.4 9 3.4 8C3.4 6.9 4.1 6 5 4.6Z" fill="#ffe2a8"></path></g></svg>
+<svg width="18" height="64" viewBox="0 0 10 36" aria-hidden="true"><rect x="3.5" y="12" width="3" height="24" rx="0.6" fill="#d8b98a"></rect><ellipse cx="5" cy="11" rx="3.1" ry="4" fill="#3a2a22"></ellipse><g class="flame" style="animation-delay: -0.7s"><path d="M5 0.5C6.8 3.2 8.4 5 8.4 7.3 8.4 9.4 6.9 10.8 5 10.8S1.6 9.4 1.6 7.3C1.6 5 3.2 3.2 5 0.5Z" fill="#f2a33a"></path><path d="M5 4.6C5.9 6 6.6 6.9 6.6 8 6.6 9 5.9 9.7 5 9.7S3.4 9 3.4 8C3.4 6.9 4.1 6 5 4.6Z" fill="#ffe2a8"></path></g></svg>
+<svg width="18" height="64" viewBox="0 0 10 36" aria-hidden="true"><rect x="3.5" y="12" width="3" height="24" rx="0.6" fill="#d8b98a"></rect><ellipse cx="5" cy="11" rx="3.1" ry="4" fill="#3a2a22"></ellipse><g class="flame" style="animation-delay: -1.5s"><path d="M5 0.5C6.8 3.2 8.4 5 8.4 7.3 8.4 9.4 6.9 10.8 5 10.8S1.6 9.4 1.6 7.3C1.6 5 3.2 3.2 5 0.5Z" fill="#f2a33a"></path><path d="M5 4.6C5.9 6 6.6 6.9 6.6 8 6.6 9 5.9 9.7 5 9.7S3.4 9 3.4 8C3.4 6.9 4.1 6 5 4.6Z" fill="#ffe2a8"></path></g></svg>
+<svg width="18" height="64" viewBox="0 0 10 36" aria-hidden="true"><rect x="3.5" y="12" width="3" height="24" rx="0.6" fill="#d8b98a"></rect><ellipse cx="5" cy="11" rx="3.1" ry="4" fill="#3a2a22"></ellipse><g class="flame" style="animation-delay: -0.3s"><path d="M5 0.5C6.8 3.2 8.4 5 8.4 7.3 8.4 9.4 6.9 10.8 5 10.8S1.6 9.4 1.6 7.3C1.6 5 3.2 3.2 5 0.5Z" fill="#f2a33a"></path><path d="M5 4.6C5.9 6 6.6 6.9 6.6 8 6.6 9 5.9 9.7 5 9.7S3.4 9 3.4 8C3.4 6.9 4.1 6 5 4.6Z" fill="#ffe2a8"></path></g></svg>
+<svg width="18" height="64" viewBox="0 0 10 36" aria-hidden="true"><rect x="3.5" y="12" width="3" height="24" rx="0.6" fill="#d8b98a"></rect><ellipse cx="5" cy="11" rx="3.1" ry="4" fill="#3a2a22"></ellipse><g class="flame" style="animation-delay: -1.9s"><path d="M5 0.5C6.8 3.2 8.4 5 8.4 7.3 8.4 9.4 6.9 10.8 5 10.8S1.6 9.4 1.6 7.3C1.6 5 3.2 3.2 5 0.5Z" fill="#f2a33a"></path><path d="M5 4.6C5.9 6 6.6 6.9 6.6 8 6.6 9 5.9 9.7 5 9.7S3.4 9 3.4 8C3.4 6.9 4.1 6 5 4.6Z" fill="#ffe2a8"></path></g></svg>
+<svg width="18" height="64" viewBox="0 0 10 36" aria-hidden="true"><rect x="3.5" y="12" width="3" height="24" rx="0.6" fill="#d8b98a"></rect><ellipse cx="5" cy="11" rx="3.1" ry="4" fill="#3a2a22"></ellipse><g class="flame" style="animation-delay: -1.1s"><path d="M5 0.5C6.8 3.2 8.4 5 8.4 7.3 8.4 9.4 6.9 10.8 5 10.8S1.6 9.4 1.6 7.3C1.6 5 3.2 3.2 5 0.5Z" fill="#f2a33a"></path><path d="M5 4.6C5.9 6 6.6 6.9 6.6 8 6.6 9 5.9 9.7 5 9.7S3.4 9 3.4 8C3.4 6.9 4.1 6 5 4.6Z" fill="#ffe2a8"></path></g></svg>
+<svg width="18" height="64" viewBox="0 0 10 36" aria-hidden="true"><rect x="3.5" y="12" width="3" height="24" rx="0.6" fill="#d8b98a"></rect><ellipse cx="5" cy="11" rx="3.1" ry="4" fill="#3a2a22"></ellipse><g class="flame" style="animation-delay: -2.2s"><path d="M5 0.5C6.8 3.2 8.4 5 8.4 7.3 8.4 9.4 6.9 10.8 5 10.8S1.6 9.4 1.6 7.3C1.6 5 3.2 3.2 5 0.5Z" fill="#f2a33a"></path><path d="M5 4.6C5.9 6 6.6 6.9 6.6 8 6.6 9 5.9 9.7 5 9.7S3.4 9 3.4 8C3.4 6.9 4.1 6 5 4.6Z" fill="#ffe2a8"></path></g></svg>
+<svg width="18" height="64" viewBox="0 0 10 36" aria-hidden="true"><rect x="3.5" y="12" width="3" height="24" rx="0.6" fill="#d8b98a"></rect><ellipse cx="5" cy="11" rx="3.1" ry="4" fill="#3a2a22"></ellipse><g class="flame" style="animation-delay: -0.5s"><path d="M5 0.5C6.8 3.2 8.4 5 8.4 7.3 8.4 9.4 6.9 10.8 5 10.8S1.6 9.4 1.6 7.3C1.6 5 3.2 3.2 5 0.5Z" fill="#f2a33a"></path><path d="M5 4.6C5.9 6 6.6 6.9 6.6 8 6.6 9 5.9 9.7 5 9.7S3.4 9 3.4 8C3.4 6.9 4.1 6 5 4.6Z" fill="#ffe2a8"></path></g></svg>
+<svg width="18" height="64" viewBox="0 0 10 36" aria-hidden="true"><rect x="3.5" y="12" width="3" height="24" rx="0.6" fill="#d8b98a"></rect><ellipse cx="5" cy="11" rx="3.1" ry="4" fill="#3a2a22"></ellipse><g class="flame" style="animation-delay: -1.7s"><path d="M5 0.5C6.8 3.2 8.4 5 8.4 7.3 8.4 9.4 6.9 10.8 5 10.8S1.6 9.4 1.6 7.3C1.6 5 3.2 3.2 5 0.5Z" fill="#f2a33a"></path><path d="M5 4.6C5.9 6 6.6 6.9 6.6 8 6.6 9 5.9 9.7 5 9.7S3.4 9 3.4 8C3.4 6.9 4.1 6 5 4.6Z" fill="#ffe2a8"></path></g></svg>
+<svg width="18" height="64" viewBox="0 0 10 36" aria-hidden="true"><rect x="3.5" y="12" width="3" height="24" rx="0.6" fill="#d8b98a"></rect><ellipse cx="5" cy="11" rx="3.1" ry="4" fill="#3a2a22"></ellipse><g class="flame" style="animation-delay: -0.9s"><path d="M5 0.5C6.8 3.2 8.4 5 8.4 7.3 8.4 9.4 6.9 10.8 5 10.8S1.6 9.4 1.6 7.3C1.6 5 3.2 3.2 5 0.5Z" fill="#f2a33a"></path><path d="M5 4.6C5.9 6 6.6 6.9 6.6 8 6.6 9 5.9 9.7 5 9.7S3.4 9 3.4 8C3.4 6.9 4.1 6 5 4.6Z" fill="#ffe2a8"></path></g></svg>
+<span style="align-self: center; margin-left: 6px; font-weight: 600; color: #ffc46b">+13</span>
+</div>
+<p style="margin: 0; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 56px; line-height: 1; color: #fff3d6; text-shadow: 0 0 28px rgba(255,120,40,0.45)">23 votes</p>
+<p style="margin: 0; color: #c9bba5">Top of October's vote, out of 64 cast.</p>
+</div>
+</div>
+<div style="margin-top: 44px; padding-top: 28px; border-top: 1px solid rgba(244,234,217,0.14)">
+<h2 style="margin: 0 0 18px; font-size: 16px; font-weight: 600; color: #ffc46b">Why people voted</h2>
+<ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 22px 28px">
+<li style="display: flex; gap: 12px; align-items: flex-start"><span aria-hidden="true" style="flex: none; width: 32px; height: 32px; box-sizing: border-box; border-radius: 50%; background: #2a201a; border: 1px solid rgba(255,196,107,0.35); color: #ffc46b; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700">M</span><div><p style="margin: 0">“We moved our whole job system onto it and deleted Redis.”</p><p style="margin: 4px 0 0; font-size: 14px; color: #a8998a">@mkoval</p></div></li>
+<li style="display: flex; gap: 12px; align-items: flex-start"><span aria-hidden="true" style="flex: none; width: 32px; height: 32px; box-sizing: border-box; border-radius: 50%; background: #2a201a; border: 1px solid rgba(255,196,107,0.35); color: #ffc46b; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700">P</span><div><p style="margin: 0">“One maintainer, and every issue gets an answer within a day.”</p><p style="margin: 4px 0 0; font-size: 14px; color: #a8998a">@priya-s</p></div></li>
+<li style="display: flex; gap: 12px; align-items: flex-start"><span aria-hidden="true" style="flex: none; width: 32px; height: 32px; box-sizing: border-box; border-radius: 50%; background: #2a201a; border: 1px solid rgba(255,196,107,0.35); color: #ffc46b; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700">D</span><div><p style="margin: 0">“Its docs taught me how Postgres locking actually works.”</p><p style="margin: 4px 0 0; font-size: 14px; color: #a8998a">@dtran</p></div></li>
+<li style="display: flex; gap: 12px; align-items: flex-start"><span aria-hidden="true" style="flex: none; width: 32px; height: 32px; box-sizing: border-box; border-radius: 50%; background: #2a201a; border: 1px solid rgba(255,196,107,0.35); color: #ffc46b; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700">O</span><div><p style="margin: 0">“Small, boring and solid. Exactly what infrastructure should be.”</p><p style="margin: 4px 0 0; font-size: 14px; color: #a8998a">@olu</p></div></li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="pick2-title" style="display: grid; grid-template-columns: 22px minmax(0, 1fr); background: #1a1310; color: #f4ead9; border: 1px solid rgba(255,140,60,0.16); border-radius: 6px; overflow: hidden">
+<div aria-hidden="true" style="background: repeating-linear-gradient(-60deg, rgba(0,0,0,0.38) 0 2px, transparent 2px 6px), #4a3426"></div>
+<div style="position: relative; overflow: hidden; padding: clamp(20px, 3vw, 36px)">
+<span class="glow" aria-hidden="true" style="right: -10%; bottom: -80%; width: 55%; height: 150%; background: radial-gradient(closest-side, rgba(255,110,35,0.28), rgba(255,110,35,0)); animation-delay: -0.8s"></span>
+<div style="position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 24px 48px">
+<div style="flex: 999 1 460px; min-width: 0">
+<p style="margin: 0 0 12px; color: #ffc46b; font-weight: 600">Also picked for November · $200 prize</p>
+<span style="display: block; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-size: 24px; font-weight: 600; line-height: 1; color: #d8b98a">quill-lab /</span>
+<h2 id="pick2-title" style="margin: 0; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: clamp(52px, 6vw, 80px); line-height: 0.9; color: #fff3d6; text-shadow: 0 0 30px rgba(255,120,40,0.35)"><a href="Project.dc.html" style="color: inherit; text-decoration: none">inkwell</a></h2>
+<p style="margin: 12px 0 0; max-width: 52ch; color: #e6d9c4">An offline-first Markdown editor for the terminal that works well with screen readers.</p>
+<p style="margin: 6px 0 0; font-size: 14px; color: #c9bba5">2,140 stars · Rust · pushed 5 days ago · 19 votes</p>
+</div>
+<div style="flex: 1 1 280px; display: flex; flex-wrap: wrap; gap: 10px">
+<a class="btn fire" href="#" style="display: inline-flex; align-items: center; min-height: 44px; padding: 10px 18px; box-sizing: border-box; border-radius: 4px; background: #ff6b2c; border: 1.5px solid #ff6b2c; color: #1a0d06; font-weight: 700; text-decoration: none">Sponsor on GitHub</a>
+<a class="btn ghost" href="#" style="display: inline-flex; align-items: center; min-height: 44px; padding: 10px 18px; box-sizing: border-box; border-radius: 4px; border: 1.5px solid rgba(244,234,217,0.7); color: #f4ead9; font-weight: 600; text-decoration: none">Donate on Liberapay</a>
+</div>
+</div>
+</div>
+</section>
+</div>
+
+<section aria-labelledby="pot-title" style="margin-top: 56px; padding: 32px 0; border-top: 2px solid rgba(244,234,217,0.8); border-bottom: 1px solid rgba(244,234,217,0.1); display: flex; flex-wrap: wrap; align-items: center; gap: 28px 64px">
+<div style="flex: 999 1 520px; min-width: 0">
+<p style="margin: 0; font-weight: 600; color: #c9bba5">December's pot, if the vote closed today</p>
+<h2 id="pot-title" style="margin: 2px 0 0; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: clamp(56px, 7vw, 84px); line-height: 0.95; color: #ffc46b; text-shadow: 0 0 30px rgba(255,130,40,0.5)">$468</h2>
+<p style="margin: 8px 0 0; max-width: 56ch; color: #c9bba5">Every $200 picks another project. That's <strong style="color: #f4ead9">2 Picks</strong> so far, and $132 more lights a third.</p>
+<div role="img" aria-label="$468 of $600: two Picks covered, the third 34% of the way" style="margin-top: 22px; max-width: 600px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<div class="coals" style="height: 16px; border-radius: 3px; box-shadow: 0 0 16px rgba(255,107,44,0.5)"></div>
+<div class="coals" style="height: 16px; border-radius: 3px; box-shadow: 0 0 16px rgba(255,107,44,0.5); animation-delay: -2.5s"></div>
+<div style="position: relative; height: 16px; border-radius: 3px; background: #241c17; border: 1px solid rgba(244,234,217,0.12); box-sizing: border-box">
+<div class="coals" style="width: 34%; height: 100%; border-radius: 2px; box-shadow: 0 0 12px rgba(255,107,44,0.45); animation-delay: -4.5s"></div>
+<span class="tip" style="position: absolute; left: 34%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #fff1c9; box-shadow: 0 0 10px 4px rgba(255,150,50,0.8)"></span>
+</div>
+</div>
+<div aria-hidden="true" style="margin-top: 8px; max-width: 600px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; font-size: 14px; color: #c9bba5">
+<span>Pick 1 · $200</span><span>Pick 2 · $200</span><span>Pick 3 · $68 of $200</span>
+</div>
+</div>
+<div style="flex: 1 1 260px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px">
+<sc-if value="{{ isVisitor }}" hint-placeholder-val="{{ false }}">
+<a class="btn fire" href="About.dc.html" style="display: inline-flex; align-items: center; min-height: 52px; padding: 12px 22px; box-sizing: border-box; border-radius: 4px; background: #ff6b2c; border: 1.5px solid #ff6b2c; color: #1a0d06; font-weight: 700; font-size: 19px; text-decoration: none">Subscribe from $5 a month</a>
+<p style="margin: 0; font-size: 14px; color: #c9bba5; max-width: 34ch">You pay Open Collective, not Kindling. Every vote counts the same, whatever you pay.</p>
+</sc-if>
+<sc-if value="{{ isSub }}" hint-placeholder-val="{{ true }}">
+<p style="margin: 0; font-weight: 600">You're part of this pot.</p>
+<p style="margin: 0; font-size: 14px; color: #c9bba5; max-width: 34ch">Your $5 a month goes to Open Collective, and you can change it there any time.</p>
+<a class="plain" href="#" style="font-size: 14px; font-weight: 600; color: #ffc46b">Manage on Open Collective</a>
+</sc-if>
+</div>
+</section>
+
+<section id="vote" aria-labelledby="vote-title" style="margin-top: 72px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px 24px">
+<div>
+<h2 id="vote-title" style="margin: 0; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 56px; line-height: 0.95">Vote for December</h2>
+<p style="margin: 8px 0 0; color: #c9bba5">One vote per subscriber, and you can change it until December 1. {{ totalLabel }}</p>
+</div>
+<a class="btn ghost" href="Nominate.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 10px 18px; box-sizing: border-box; border: 1.5px solid rgba(244,234,217,0.7); border-radius: 4px; color: #f4ead9; font-weight: 600; text-decoration: none">Nominate a project</a>
+</div>
+
+<sc-if value="{{ isSub }}" hint-placeholder-val="{{ true }}">
+<div style="margin-top: 20px; padding: 14px 0; border-bottom: 1px solid rgba(244,234,217,0.1); display: flex; align-items: center; gap: 10px; color: #c9bba5">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffc46b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+<p style="margin: 0">Your Open Collective subscription is linked, so your vote counts.</p>
+</div>
+</sc-if>
+<sc-if value="{{ isVisitor }}" hint-placeholder-val="{{ false }}">
+<div style="margin-top: 20px; padding: 14px 0; border-bottom: 1px solid rgba(244,234,217,0.1); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 16px">
+<p style="margin: 0; color: #c9bba5">Subscribers vote. Sign in with GitHub to vote or nominate. Kindling only reads your public profile.</p>
+<a class="btn fire" href="#" style="display: inline-flex; align-items: center; min-height: 44px; padding: 10px 18px; box-sizing: border-box; border-radius: 4px; background: #ff6b2c; border: 1.5px solid #ff6b2c; color: #1a0d06; font-weight: 700; text-decoration: none">Sign in with GitHub</a>
+</div>
+</sc-if>
+
+<ol style="list-style: none; margin: 24px 0 0; padding: 0; border-top: 2px solid rgba(244,234,217,0.8)">
+<sc-for list="{{ ballot }}" as="item" hint-placeholder-count="6">
+<li class="row" style="position: relative; padding: 24px 0 24px 20px; border-bottom: 1px solid rgba(244,234,217,0.1); display: flex; flex-wrap: wrap; align-items: center; gap: 14px 32px">
+<sc-if value="{{ item.mine }}" hint-placeholder-val="{{ false }}">
+<span aria-hidden="true" style="position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, rgba(255,107,44,0.14), rgba(255,107,44,0) 60%)"></span>
+<span aria-hidden="true" style="position: absolute; left: 0; top: 18px; bottom: 18px; width: 4px; border-radius: 2px; background: #ff6b2c; box-shadow: 0 0 14px 1px rgba(255,107,44,0.85)"></span>
+</sc-if>
+<span style="flex: 0 0 36px; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 30px; line-height: 1; color: #a8998a">{{ item.rank }}</span>
+<div style="flex: 999 1 340px; min-width: 0">
+<h3 style="margin: 0; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 30px; line-height: 1; overflow-wrap: anywhere"><a class="plain" href="Project.dc.html" style="color: #f4ead9"><span style="font-weight: 500; color: #a8998a">{{ item.owner }}/</span>{{ item.name }}</a></h3>
+<p style="margin: 6px 0 0; color: #c9bba5">{{ item.description }}</p>
+<p style="margin: 4px 0 0; font-size: 14px; color: #a8998a">{{ item.meta }}</p>
+</div>
+<div style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 4px">
+<span role="img" aria-label="{{ item.countLabel }}" style="display: flex; align-items: flex-end; gap: 5px; min-height: 48px">
+<sc-if value="{{ item.none }}" hint-placeholder-val="{{ false }}">
+<svg width="14" height="48" viewBox="0 0 10 36" aria-hidden="true" style="opacity: 0.35"><rect x="3.5" y="12" width="3" height="24" rx="0.6" fill="#d8b98a"></rect><ellipse cx="5" cy="11" rx="3.1" ry="4" fill="#c73a22"></ellipse></svg>
+</sc-if>
+<sc-for list="{{ item.matches }}" as="m" hint-placeholder-count="6">
+<sc-if value="{{ m.plain }}" hint-placeholder-val="{{ true }}">
+<svg width="14" height="48" viewBox="0 0 10 36" aria-hidden="true"><rect x="3.5" y="12" width="3" height="24" rx="0.6" fill="#d8b98a"></rect><ellipse cx="5" cy="11" rx="3.1" ry="4" fill="#c73a22"></ellipse></svg>
+</sc-if>
+<sc-if value="{{ m.lit }}" hint-placeholder-val="{{ false }}">
+<span style="position: relative; display: inline-flex">
+<svg class="ember-glow" width="14" height="48" viewBox="0 0 10 36" aria-hidden="true"><rect x="3.5" y="12" width="3" height="24" rx="0.6" fill="#d8b98a"></rect><ellipse cx="5" cy="11" rx="3.1" ry="4" fill="#3a2a22"></ellipse><g class="flame ignite"><path d="M5 0.5C6.8 3.2 8.4 5 8.4 7.3 8.4 9.4 6.9 10.8 5 10.8S1.6 9.4 1.6 7.3C1.6 5 3.2 3.2 5 0.5Z" fill="#f2a33a"></path><path d="M5 4.6C5.9 6 6.6 6.9 6.6 8 6.6 9 5.9 9.7 5 9.7S3.4 9 3.4 8C3.4 6.9 4.1 6 5 4.6Z" fill="#ffe2a8"></path></g></svg>
+<span aria-hidden="true" style="position: absolute; left: 50%; top: 8px; width: 0; height: 0">
+<span style="position: absolute; transform-origin: 0 0; transform: rotate(-80deg)"><span class="bspark"></span></span>
+<span style="position: absolute; transform-origin: 0 0; transform: rotate(-45deg)"><span class="bspark"></span></span>
+<span style="position: absolute; transform-origin: 0 0; transform: rotate(-15deg)"><span class="bspark"></span></span>
+<span style="position: absolute; transform-origin: 0 0; transform: rotate(15deg)"><span class="bspark"></span></span>
+<span style="position: absolute; transform-origin: 0 0; transform: rotate(45deg)"><span class="bspark"></span></span>
+<span style="position: absolute; transform-origin: 0 0; transform: rotate(80deg)"><span class="bspark"></span></span>
+</span>
+</span>
+</sc-if>
+</sc-for>
+<sc-if value="{{ item.hasMore }}" hint-placeholder-val="{{ false }}">
+<span style="align-self: center; margin-left: 6px; font-weight: 600; color: #c9bba5">{{ item.more }}</span>
+</sc-if>
+</span>
+<span style="font-size: 14px; color: #c9bba5">{{ item.countLabel }}</span>
+</div>
+<sc-if value="{{ isSub }}" hint-placeholder-val="{{ true }}">
+<div style="flex: 0 0 190px; display: flex; justify-content: flex-end">
+<sc-if value="{{ item.mine }}" hint-placeholder-val="{{ false }}">
+<span style="min-height: 44px; display: inline-flex; align-items: center; font-weight: 700; color: #ff7a3d; text-shadow: 0 0 14px rgba(255,107,44,0.55)">Your vote</span>
+</sc-if>
+<sc-if value="{{ item.notMine }}" hint-placeholder-val="{{ true }}">
+<button class="btn ghost" type="button" onClick="{{ item.vote }}" style="min-height: 44px; padding: 10px 18px; border-radius: 4px; border: 1.5px solid rgba(244,234,217,0.7); background: transparent; color: #f4ead9; font: inherit; font-weight: 600">{{ item.voteLabel }}</button>
+</sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ item.mine }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-left: 68px; box-sizing: border-box">
+<label for="reason" style="font-size: 14px; font-weight: 600">Why this one?</label>
+<input id="reason" type="text" maxlength="140" placeholder="Optional, up to 140 characters. Shown on its page if it's picked." style="flex: 1 1 320px; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 8px 12px; border: 1.5px solid rgba(244,234,217,0.18); border-radius: 4px; background: #1f1814; color: #f4ead9; font: inherit; font-size: 15px">
+<button class="btn ghost" type="button" style="min-height: 44px; padding: 8px 16px; border-radius: 4px; border: 1.5px solid rgba(244,234,217,0.7); background: transparent; color: #f4ead9; font: inherit; font-size: 15px; font-weight: 600">Save</button>
+</div>
+</sc-if>
+</li>
+</sc-for>
+</ol>
+</section>
+</main>
+
+<footer style="position: relative; z-index: 1; margin-top: 96px">
+<div class="coals" aria-hidden="true" style="height: 4px; box-shadow: 0 0 22px 3px rgba(255,107,44,0.45)"></div>
+<div style="max-width: 1180px; margin: 0 auto; padding: 24px clamp(16px, 4vw, 40px) 32px; box-sizing: border-box; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; font-size: 14px; color: #c9bba5">
+<span>Subscriber money is held and paid out by Open Collective, in public. Kindling keeps 5% after fees.</span>
+<span style="display: flex; gap: 20px"><a href="About.dc.html" style="color: #c9bba5">How it works</a><a href="Hall.dc.html" style="color: #c9bba5">Past picks</a></span>
+</div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"viewer":{"editor":"enum","options":["subscriber","visitor"],"default":"subscriber"},"sparks":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":2780}}'>
+class Component extends DCLogic {
+  ballotData() {
+    return [
+      { id: 'loam', owner: 'hazel', name: 'loam', description: 'A self-hosted photo library that runs happily on a Raspberry Pi.', meta: '3,206 stars · TypeScript · pushed 3 days ago', votes: 18 },
+      { id: 'perch', owner: 'kestrel-os', name: 'perch', description: 'A small config language that compiles to JSON, YAML and TOML.', meta: '1,894 stars · Go · pushed 6 days ago', votes: 14 },
+      { id: 'ferry', owner: 'ostrander', name: 'ferry', description: 'Sync one SQLite database between your laptop and your phone.', meta: '962 stars · Rust · pushed yesterday', votes: 8 },
+      { id: 'sprig', owner: 'birchbark', name: 'sprig', description: 'A tiny static site generator for zines and personal sites.', meta: '588 stars · Python · pushed 2 weeks ago', votes: 6 },
+      { id: 'burrow', owner: 'tamsin-l', name: 'burrow', description: 'A keyboard-first RSS reader for the terminal.', meta: '1,377 stars · C · pushed 4 days ago', votes: 3 },
+      { id: 'lantern', owner: 'wren-collective', name: 'lantern', description: 'A screen-reader test harness for web components.', meta: '241 stars · TypeScript · pushed 9 days ago', votes: 0 }
+    ];
+  }
+
+  renderVals() {
+    const viewer = this.props.viewer ?? 'subscriber';
+    const isSub = viewer === 'subscriber';
+    const st = this.state || {};
+    const mine = isSub ? (st.mine !== undefined ? st.mine : 'ferry') : null;
+    const rows = this.ballotData().map((p, i) => ({ ...p, order: i, count: p.votes + (p.id === mine ? 1 : 0) }));
+    rows.sort((a, b) => b.count - a.count || a.order - b.order);
+    const total = rows.reduce((sum, r) => sum + r.count, 0);
+    const ballot = rows.map((r, i) => {
+      const isMine = r.id === mine;
+      const shown = Math.min(r.count, 10);
+      const matches = Array.from({ length: shown }, (_, k) => {
+        const lit = isMine && k === shown - 1;
+        return { lit: lit, plain: !lit };
+      });
+      return {
+        ...r,
+        rank: i + 1,
+        mine: isMine,
+        notMine: !isMine,
+        matches: matches,
+        none: r.count === 0,
+        hasMore: r.count > 10,
+        more: '+' + (r.count - 10),
+        countLabel: r.count === 0 ? 'No votes yet' : r.count + (r.count === 1 ? ' vote' : ' votes') + (isMine ? ', including yours' : ''),
+        voteLabel: mine ? 'Move my vote here' : 'Vote',
+        vote: () => this.setState({ mine: r.id })
+      };
+    });
+    return {
+      isSub: isSub,
+      isVisitor: !isSub,
+      sparks: this.props.sparks ?? true,
+      ballot: ballot,
+      totalLabel: total + ' votes so far.'
+    };
+  }
+}
+</script>
+</body>
+</html>

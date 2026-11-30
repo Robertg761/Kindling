@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Past picks</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders:opsz,wght@10..72,100..900&amp;family=Instrument+Sans:wght@400..700&amp;display=swap">
+<style>
+body{margin:0;background:#100c0a}
+a{color:#f4ead9}a:hover{color:#ff7a3d}
+::selection{background:#ff6b2c;color:#1a0d06}
+:focus-visible{outline:2px solid #ffb347;outline-offset:3px;border-radius:2px}
+.nav{text-decoration:none;transition:color .2s}.nav:hover{color:#ffb347 !important;text-decoration:underline;text-underline-offset:6px}
+.plain{text-decoration:none}.plain:hover{text-decoration:underline;text-underline-offset:4px}
+.row{transition:background-color .3s ease}.row:hover{background-color:rgba(255,140,60,.045)}
+.row:hover .brand-tile{box-shadow:0 0 22px rgba(255,107,44,.55)}
+.brand-tile{transition:box-shadow .3s ease}
+.flame{transform-origin:50% 100%;transform-box:fill-box}
+.ember-glow{filter:drop-shadow(0 0 5px rgba(255,140,50,.75))}
+.spark{position:absolute;bottom:0;width:3px;height:3px;border-radius:50%;background:#ffd99a;box-shadow:0 0 6px 2px rgba(255,120,40,.85);opacity:0;pointer-events:none}
+.molten{background-image:linear-gradient(0deg,#ff4d14 0%,#ff8a2b 30%,#ffc46b 60%,#fff3d6 100%);background-size:100% 240%;background-position:0 0;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(255,107,44,.35))}
+.glow{position:absolute;pointer-events:none;border-radius:50%;filter:blur(30px)}
+.coals{background-image:linear-gradient(90deg,#5a1a08,#ff5a1f,#ffb347,#c2370f,#ff7a2b,#ffd27a,#5a1a08);background-size:300% 100%}
+.list > li{opacity:1}
+@media (prefers-reduced-motion: no-preference){
+.flame{animation:flicker 2.4s ease-in-out infinite}
+.s1{animation:rise1 7s linear infinite}.s2{animation:rise2 8s linear infinite}.s3{animation:rise3 6s linear infinite}
+.molten{animation:molten 5s ease-in-out infinite alternate}
+.glow{animation:breathe 3.4s ease-in-out infinite}
+.coals{animation:coals 7s linear infinite}
+.enter{animation:enter .9s cubic-bezier(.2,.7,.2,1) both}
+.list > li{animation:enter .7s cubic-bezier(.2,.7,.2,1) both}
+.list > li:nth-child(1){animation-delay:.2s}.list > li:nth-child(2){animation-delay:.3s}.list > li:nth-child(3){animation-delay:.4s}.list > li:nth-child(4){animation-delay:.5s}
+}
+@keyframes flicker{0%,100%{transform:scale(1,1)}25%{transform:scale(.94,1.05)}40%{transform:scale(.9,1.1)}70%{transform:scale(1.06,.94)}}
+@keyframes rise1{0%{transform:translate(0,0) scale(1);opacity:0}10%{opacity:1}50%{transform:translate(16px,-190px) scale(.8)}100%{transform:translate(-8px,-400px) scale(.2);opacity:0}}
+@keyframes rise2{0%{transform:translate(0,0) scale(1);opacity:0}12%{opacity:.9}55%{transform:translate(-22px,-230px) scale(.7)}100%{transform:translate(10px,-440px) scale(.2);opacity:0}}
+@keyframes rise3{0%{transform:translate(0,0) scale(1);opacity:0}15%{opacity:1}100%{transform:translate(34px,-320px) scale(.3);opacity:0}}
+@keyframes molten{0%{background-position:0 0}100%{background-position:0 100%}}
+@keyframes breathe{0%,100%{opacity:.75;transform:scale(1)}30%{opacity:.6}55%{opacity:1;transform:scale(1.07)}80%{opacity:.85}}
+@keyframes coals{0%{background-position:0% 0}100%{background-position:300% 0}}
+@keyframes enter{0%{opacity:0;transform:translateY(16px);filter:blur(5px)}100%{opacity:1;transform:none;filter:none}}
+</style>
+</helmet>
+<div style="position: relative; overflow: hidden; min-height: 100vh; background: #100c0a; color: #f4ead9; font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; font-size: 16px; line-height: 1.55; display: flex; flex-direction: column">
+
+<div aria-hidden="true" style="position: absolute; inset: 0; z-index: 0; pointer-events: none">
+<span class="glow" style="right: -10%; top: 40px; width: 55%; height: 460px; background: radial-gradient(closest-side, rgba(255,110,35,0.16), rgba(255,110,35,0))"></span>
+<span style="position: absolute; left: 50%; bottom: -300px; width: 1600px; height: 600px; margin-left: -800px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,90,30,0.18), rgba(255,90,30,0))"></span>
+<sc-if value="{{ sparks }}" hint-placeholder-val="{{ true }}">
+<span class="spark s1" style="left: 4%; bottom: 6%; animation-duration: 12s; animation-delay: -3s"></span>
+<span class="spark s2" style="left: 13%; bottom: 40%; animation-duration: 14s; animation-delay: -8s; width: 2px; height: 2px"></span>
+<span class="spark s3" style="left: 26%; bottom: 3%; animation-duration: 10s; animation-delay: -1s"></span>
+<span class="spark s1" style="left: 52%; bottom: 20%; animation-duration: 15s; animation-delay: -11s; width: 2px; height: 2px"></span>
+<span class="spark s2" style="left: 68%; bottom: 62%; animation-duration: 11s; animation-delay: -5s; width: 4px; height: 4px"></span>
+<span class="spark s3" style="left: 79%; bottom: 66%; animation-duration: 9s; animation-delay: -2s"></span>
+<span class="spark s1" style="left: 88%; bottom: 60%; animation-duration: 10s; animation-delay: -6s"></span>
+<span class="spark s2" style="left: 95%; bottom: 8%; animation-duration: 13s; animation-delay: -4s; width: 2px; height: 2px"></span>
+</sc-if>
+</div>
+
+<header style="position: relative; z-index: 2; border-bottom: 1px solid rgba(244,234,217,0.1); background: rgba(16,12,10,0.72)">
+<div style="max-width: 1180px; margin: 0 auto; padding: 14px clamp(16px, 4vw, 40px); box-sizing: border-box; min-height: 72px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px">
+<a href="Main.dc.html" aria-label="Kindling home" style="display: inline-flex; align-items: flex-end; gap: 8px; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 900; font-size: 32px; line-height: 1; text-decoration: none; color: #f4ead9"><svg class="ember-glow" width="10" height="32" viewBox="0 0 10 36" aria-hidden="true"><rect x="3.5" y="12" width="3" height="24" rx="0.6" fill="#d8b98a"></rect><ellipse cx="5" cy="11" rx="3.1" ry="4" fill="#3a2a22"></ellipse><g class="flame"><path d="M5 0.5C6.8 3.2 8.4 5 8.4 7.3 8.4 9.4 6.9 10.8 5 10.8S1.6 9.4 1.6 7.3C1.6 5 3.2 3.2 5 0.5Z" fill="#f2a33a"></path><path d="M5 4.6C5.9 6 6.6 6.9 6.6 8 6.6 9 5.9 9.7 5 9.7S3.4 9 3.4 8C3.4 6.9 4.1 6 5 4.6Z" fill="#ffe2a8"></path></g></svg>Kindling</a>
+<nav aria-label="Main" style="flex: 1 1 380px; display: flex; flex-wrap: wrap; gap: 6px 24px">
+<a class="nav" href="Main.dc.html" style="color: #c9bba5; font-weight: 500">Vote</a>
+<a class="nav" href="Nominate.dc.html" style="color: #c9bba5; font-weight: 500">Nominate</a>
+<a class="nav" href="About.dc.html" style="color: #c9bba5; font-weight: 500">Subscribe</a>
+<a class="nav" href="Hall.dc.html" aria-current="page" style="color: #f4ead9; font-weight: 600; text-decoration: underline; text-decoration-color: #ff6b2c; text-decoration-thickness: 2px; text-underline-offset: 6px">Past picks</a>
+<a class="nav" href="About.dc.html" style="color: #c9bba5; font-weight: 500">How it works</a>
+</nav>
+<div style="display: flex; align-items: center; gap: 10px">
+<span aria-hidden="true" style="width: 28px; height: 28px; box-sizing: border-box; border-radius: 50%; background: #2a201a; border: 1px solid rgba(255,196,107,0.4); color: #ffc46b; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">JM</span>
+<span style="font-size: 14px; color: #c9bba5">jmarlow</span>
+<button type="button" style="background: none; border: none; padding: 10px 4px; min-height: 44px; font: inherit; font-size: 14px; font-weight: 500; color: #c9bba5; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">Sign out</button>
+</div>
+</div>
+</header>
+
+<main style="position: relative; z-index: 1; flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: 56px clamp(16px, 4vw, 40px) 0; box-sizing: border-box">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 32px 64px">
+<div style="flex: 999 1 520px; min-width: 0">
+<h1 class="molten" style="margin: 0; padding-bottom: 0.06em; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: clamp(64px, 9vw, 120px); line-height: 0.88">Past picks</h1>
+<p class="enter" style="margin: 18px 0 0; max-width: 48ch; font-size: 20px; line-height: 1.45; color: #c9bba5; animation-delay: 0.1s">Every project the vote has picked, newest first. Prizes are paid as public expenses on Open Collective, so anyone can check them.</p>
+</div>
+<dl class="enter" style="flex: 1 1 320px; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; animation-delay: 0.15s">
+<div style="position: relative; overflow: hidden; padding: 18px 20px; background: #1a1310; border: 1px solid rgba(255,140,60,0.3); border-radius: 6px; box-shadow: 0 20px 50px -24px rgba(255,90,30,0.6)">
+<span class="glow" aria-hidden="true" style="left: -20%; bottom: -90%; width: 120%; height: 160%; background: radial-gradient(closest-side, rgba(255,100,30,0.35), rgba(255,100,30,0))"></span>
+<div style="position: relative; display: flex; flex-direction: column-reverse">
+<dt style="font-size: 14px; color: #ffc46b; font-weight: 600">Paid to projects</dt>
+<dd style="margin: 0 0 4px; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 52px; line-height: 1; color: #fff3d6; text-shadow: 0 0 24px rgba(255,130,40,0.55)">$400</dd>
+</div>
+</div>
+<div style="padding: 18px 20px; background: #1a1310; border: 1px solid rgba(244,234,217,0.1); border-radius: 6px; display: flex; flex-direction: column-reverse">
+<dt style="font-size: 14px; color: #c9bba5; font-weight: 600">Picks so far</dt>
+<dd style="margin: 0 0 4px; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 52px; line-height: 1">4</dd>
+</div>
+</dl>
+</div>
+
+<ol class="list" style="list-style: none; margin: 48px 0 0; padding: 0; border-top: 2px solid rgba(244,234,217,0.8)">
+
+<li class="row" style="padding: 26px 0; border-bottom: 1px solid rgba(244,234,217,0.1); display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px">
+<div style="flex: 0 0 200px">
+<p style="margin: 0; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 32px; line-height: 1">November 2026</p>
+<p style="margin: 4px 0 0; font-size: 14px; color: #c9bba5">2 Picks</p>
+</div>
+<div style="flex: 999 1 340px; min-width: 0; display: flex; gap: 16px; align-items: flex-start">
+<span class="brand-tile" aria-hidden="true" style="flex: none; width: 48px; height: 48px; border-radius: 6px; background: #ff6b2c; color: #1a0d06; display: inline-flex; align-items: center; justify-content: center; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 26px">M</span>
+<div style="min-width: 0">
+<h2 style="margin: 0; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 30px; line-height: 1"><a class="plain" href="Project.dc.html" style="color: #f4ead9"><span style="font-weight: 500; color: #a8998a">marrow-dev/</span>tidepool</a></h2>
+<p style="margin: 4px 0 0; color: #c9bba5">Background jobs on plain Postgres. 23 votes.</p>
+</div>
+</div>
+<div style="flex: 1 1 220px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px">
+<p style="margin: 0; display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: #ffc46b"><svg class="ember-glow" width="10" height="28" viewBox="0 0 10 36" aria-hidden="true"><rect x="3.5" y="12" width="3" height="24" rx="0.6" fill="#d8b98a"></rect><ellipse cx="5" cy="11" rx="3.1" ry="4" fill="#3a2a22"></ellipse><g class="flame"><path d="M5 0.5C6.8 3.2 8.4 5 8.4 7.3 8.4 9.4 6.9 10.8 5 10.8S1.6 9.4 1.6 7.3C1.6 5 3.2 3.2 5 0.5Z" fill="#f2a33a"></path><path d="M5 4.6C5.9 6 6.6 6.9 6.6 8 6.6 9 5.9 9.7 5 9.7S3.4 9 3.4 8C3.4 6.9 4.1 6 5 4.6Z" fill="#ffe2a8"></path></g></svg>$200 prize · paid Nov 6</p>
+<a href="#" style="font-size: 14px; color: #c9bba5">See the expense on Open Collective</a>
+</div>
+</li>
+
+<li class="row" style="padding: 26px 0; border-bottom: 1px solid rgba(244,234,217,0.1); display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px">
+<div style="flex: 0 0 200px"><p style="margin: 0; font-size: 14px; color: #c9bba5"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">November 2026</span></p></div>
+<div style="flex: 999 1 340px; min-width: 0; display: flex; gap: 16px; align-items: flex-start">
+<span class="brand-tile" aria-hidden="true" style="flex: none; width: 48px; height: 48px; border-radius: 6px; background: #ff6b2c; color: #1a0d06; display: inline-flex; align-items: center; justify-content: center; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 26px">Q</span>
+<div style="min-width: 0">
+<h2 style="margin: 0; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 30px; line-height: 1"><a class="plain" href="Project.dc.html" style="color: #f4ead9"><span style="font-weight: 500; color: #a8998a">quill-lab/</span>inkwell</a></h2>
+<p style="margin: 4px 0 0; color: #c9bba5">An offline-first Markdown editor for the terminal. 19 votes.</p>
+</div>
+</div>
+<div style="flex: 1 1 220px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px">
+<p style="margin: 0; display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: #ffc46b"><svg class="ember-glow" width="10" height="28" viewBox="0 0 10 36" aria-hidden="true"><rect x="3.5" y="12" width="3" height="24" rx="0.6" fill="#d8b98a"></rect><ellipse cx="5" cy="11" rx="3.1" ry="4" fill="#3a2a22"></ellipse><g class="flame" style="animation-delay: -1.2s"><path d="M5 0.5C6.8 3.2 8.4 5 8.4 7.3 8.4 9.4 6.9 10.8 5 10.8S1.6 9.4 1.6 7.3C1.6 5 3.2 3.2 5 0.5Z" fill="#f2a33a"></path><path d="M5 4.6C5.9 6 6.6 6.9 6.6 8 6.6 9 5.9 9.7 5 9.7S3.4 9 3.4 8C3.4 6.9 4.1 6 5 4.6Z" fill="#ffe2a8"></path></g></svg>$200 prize · paid Nov 6</p>
+<a href="#" style="font-size: 14px; color: #c9bba5">See the expense on Open Collective</a>
+</div>
+</li>
+
+<li class="row" style="padding: 26px 0; border-bottom: 1px solid rgba(244,234,217,0.1); display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px">
+<div style="flex: 0 0 200px">
+<p style="margin: 0; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 32px; line-height: 1; color: #e6d9c4">October 2026</p>
+<p style="margin: 4px 0 0; font-size: 14px; color: #c9bba5">Practice round</p>
+</div>
+<div style="flex: 999 1 340px; min-width: 0; display: flex; gap: 16px; align-items: flex-start">
+<span class="brand-tile" aria-hidden="true" style="flex: none; width: 48px; height: 48px; box-sizing: border-box; border-radius: 6px; background: #1f1814; border: 1px solid rgba(244,234,217,0.18); color: #e6d9c4; display: inline-flex; align-items: center; justify-content: center; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 26px">T</span>
+<div style="min-width: 0">
+<h2 style="margin: 0; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 30px; line-height: 1"><a class="plain" href="Project.dc.html" style="color: #f4ead9"><span style="font-weight: 500; color: #a8998a">moss-and-co/</span>thimble</a></h2>
+<p style="margin: 4px 0 0; color: #c9bba5">An accessible date picker with no dependencies. 11 votes.</p>
+</div>
+</div>
+<div style="flex: 1 1 220px">
+<p style="margin: 0; display: inline-flex; align-items: center; gap: 8px; color: #c9bba5"><svg width="10" height="28" viewBox="0 0 10 36" aria-hidden="true"><rect x="3.5" y="12" width="3" height="24" rx="0.6" fill="#6b5844"></rect><ellipse cx="5" cy="11" rx="3.1" ry="4" fill="#0b0807"></ellipse></svg>No prize. Money wasn't on yet.</p>
+</div>
+</li>
+
+<li class="row" style="padding: 26px 0; border-bottom: 1px solid rgba(244,234,217,0.1); display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px">
+<div style="flex: 0 0 200px">
+<p style="margin: 0; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 32px; line-height: 1; color: #e6d9c4">September 2026</p>
+<p style="margin: 4px 0 0; font-size: 14px; color: #c9bba5">Practice round</p>
+</div>
+<div style="flex: 999 1 340px; min-width: 0; display: flex; gap: 16px; align-items: flex-start">
+<span class="brand-tile" aria-hidden="true" style="flex: none; width: 48px; height: 48px; box-sizing: border-box; border-radius: 6px; background: #1f1814; border: 1px solid rgba(244,234,217,0.18); color: #e6d9c4; display: inline-flex; align-items: center; justify-content: center; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 26px">G</span>
+<div style="min-width: 0">
+<h2 style="margin: 0; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 30px; line-height: 1"><a class="plain" href="Project.dc.html" style="color: #f4ead9"><span style="font-weight: 500; color: #a8998a">jun-h/</span>gale</a></h2>
+<p style="margin: 4px 0 0; color: #c9bba5">Wind and tide data for small-boat sailors. 7 votes.</p>
+</div>
+</div>
+<div style="flex: 1 1 220px">
+<p style="margin: 0; display: inline-flex; align-items: center; gap: 8px; color: #c9bba5"><svg width="10" height="28" viewBox="0 0 10 36" aria-hidden="true"><rect x="3.5" y="12" width="3" height="24" rx="0.6" fill="#6b5844"></rect><ellipse cx="5" cy="11" rx="3.1" ry="4" fill="#0b0807"></ellipse></svg>No prize. Money wasn't on yet.</p>
+</div>
+</li>
+</ol>
+
+<p style="margin: 28px 0 0; max-width: 64ch; color: #c9bba5">After a paid win, a project sits out the next 12 months, then returns to the ballot. Practice-round Picks can be nominated again right away.</p>
+</main>
+
+<footer style="position: relative; z-index: 1; margin-top: 96px">
+<div class="coals" aria-hidden="true" style="height: 4px; box-shadow: 0 0 22px 3px rgba(255,107,44,0.45)"></div>
+<div style="max-width: 1180px; margin: 0 auto; padding: 24px clamp(16px, 4vw, 40px) 32px; box-sizing: border-box; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; font-size: 14px; color: #c9bba5">
+<span>Subscriber money is held and paid out by Open Collective, in public. Kindling keeps 5% after fees.</span>
+<span style="display: flex; gap: 20px"><a href="About.dc.html" style="color: #c9bba5">How it works</a><a href="Hall.dc.html" style="color: #c9bba5">Past picks</a></span>
+</div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"sparks":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { sparks: this.props.sparks ?? true };
+  }
+}
+</script>
+</body>
+</html>
