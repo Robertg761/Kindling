@@ -2,7 +2,7 @@
 
 Read `SPEC.md` first. It's the whole plan.
 
-- Kindling never holds, moves or processes money. Open Collective holds it and pays winners. Kindling only reads the collective's balance and subscriptions (`src/lib/opencollective.ts`) and records which prizes have been paid. Don't add checkout, card handling or payout code.
+- Kindling never holds or processes money. Open Collective holds it and pays winners. Kindling reads the collective's balance and subscriptions (`src/lib/opencollective.ts`), and sends a Prize only when the operator presses "Send prize" (`src/lib/prizes.ts`), as an Open Collective contribution or invited expense. Don't add checkout, card handling or any other money movement.
 - Build only what `SPEC.md` lists. If something seems missing, add it to "Open questions" at the bottom of this file instead of building it.
 - Don't create new planning docs, ADRs or phase plans. `GLOSSARY.md` is the exception: it defines Kindling's terms (member, subscriber, Pick, pot), so use those words in code and copy and add new terms there when they're settled. Update `SPEC.md` only when Robert asks.
 - Keep it small: plain server components and server actions, Drizzle for the DB, no state libraries.
@@ -19,4 +19,4 @@ Decisions made during the first build that the spec didn't cover. Robert should 
 - **Pending project pages** are visible only to the nominator and operators, so spam never gets a public page.
 - **Months with no winners** keep the previous picks featured on the home page.
 - **Proving an Open Collective profile:** members add their GitHub link to their OC profile, and Kindling checks it before linking.
-- **Payout tracking** is manual: the operator pays through OC expenses, then marks the prize paid in /admin so the pot stops setting it aside.
+- **Paying winners** (Robert, Nov 29): no claim form. Each prize Pick gets a "you won" email (owner's public GitHub email, or one the operator types in /admin). The operator presses "Send prize": a Pick whose FUNDING.yml collective is on Kindling's host gets a contribution from Kindling's balance (paid at once); everyone else gets an invited expense with the amount locked. The daily cron approves submitted prize expenses and marks them paid when the host pays. "Mark paid" stays as the manual fallback.

@@ -2,7 +2,7 @@
 
 > A little fuel for good projects.
 
-Kindling is a community-funded pot for open-source projects. Subscribers pay $5 a month or more into the Kindling collective on [Open Collective](https://opencollective.com), vote once a month, and every $200 in the pot becomes a prize for a project at the top of the vote. Each winning project is a Kindling Pick. Open Collective's fiscal host holds the money and pays winners through public expenses. Kindling's code never holds, moves or processes money; it only reads the collective's balance and subscriptions.
+Kindling is a community-funded pot for open-source projects. Subscribers pay $5 a month or more into the Kindling collective on [Open Collective](https://opencollective.com), vote once a month, and every $200 in the pot becomes a prize for a project at the top of the vote. Each winning project is a Kindling Pick. Open Collective's fiscal host holds the money and pays winners. Kindling's code never holds or processes money; it reads the collective's balance and subscriptions, and when the operator presses "Send prize" it asks Open Collective to pay a winner.
 
 Live at https://kindling-oss.vercel.app. See [`SPEC.md`](SPEC.md) for the v1 plan and [`AGENTS.md`](AGENTS.md) for rules when working on the code.
 
@@ -19,7 +19,7 @@ Live at https://kindling-oss.vercel.app. See [`SPEC.md`](SPEC.md) for the v1 pla
   ```
 
   Every $200 in the pot is one Pick, taken from the top of the vote, so a month can have several Picks. Ties at the cutoff go to the project that reached its count first. Anything under $200 rolls over to next month.
-- **Pay out.** The fiscal host pays each Pick $200 through an Open Collective expense, and the operator marks it paid in `/admin`. Picks sit out the next 12 months, then return to the ballot.
+- **Pay out.** Each Pick gets an email saying it won. The operator presses "Send prize" in `/admin`: a Pick with its own collective on Kindling's fiscal host gets $200 from Kindling's balance straight away; anyone else gets an Open Collective invitation with the $200 already filled in, adds payout details, and the host pays. Kindling approves the expense and marks it paid by itself. Picks sit out the next 12 months, then return to the ballot.
 - **Operator share.** The operator keeps 5% of income after fees for running Kindling, paid as a public expense and disclosed on `/about`, `/subscribe` and in the footer. It will be reviewed at 200 subscribers, with a month's notice before any change.
 
 ### Practice mode
@@ -72,7 +72,9 @@ app/                 pages, server actions, auth and cron routes
 src/db/              Drizzle schema and connection
 src/lib/core.ts      nominations, voting, month closing and payouts owed
 src/lib/money.ts     prize size, operator share and pot math
-src/lib/opencollective.ts  read-only Open Collective client
+src/lib/opencollective.ts  Open Collective client (reads money, sends prizes)
+src/lib/prizes.ts    winner emails and sending prizes
+src/lib/email.ts     email through Resend
 src/lib/eligibility.ts     who can vote
 src/lib/github.ts    repo checks against the GitHub API
 src/lib/funding.ts   FUNDING.yml parsing

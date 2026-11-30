@@ -25,6 +25,8 @@ async function getSubscribersFresh(slug: string) {
   return getSubscribers(slug);
 }
 import { verifyRepository } from "@/lib/github";
+import { defaultPrizeDeps, notifyWinners, sendPrize, setContactEmail } from "@/lib/prizes";
+import { canSendPrizes } from "@/lib/opencollective";
 import { formatMonth, isMonth, monthOf, nextMonth } from "@/lib/month";
 import { eq } from "drizzle-orm";
 
@@ -209,6 +211,38 @@ export async function markPickPaidAction(formData: FormData): Promise<void> {
   const id = Number(formData.get("pickId"));
   if (Number.isInteger(id) && id > 0) await markPickPaid(getDb(), id, new Date());
   refreshPages();
+}
+
+function pickIdFrom(formData: FormData) {
+  const id = Number(formData.get("pickId"));
+  return Number.isInteger(id) && id > 0 ? id : null;
+}
+
+/** Sends a Pick's prize through Open Collective: straight to its collective, or as an invited expense. */
+export async function sendPrizeAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireOperator();
+  const id = pickIdFrom(formData);
+  const deps = defaultPrizeDeps();
+  if (!id) return { error: "Unknown pick." };
+  if (!deps || !canSendPrizes()) return { error: "Set KINDLING_OC_SLUG and OC_PERSONAL_TOKEN in Vercel to send prizes from here." };
+  const result = await sendPrize(getDb(), id, new Date(), deps);
+  refreshPages();
+  return result.ok ? { message: result.value } : { error: result.reason };
+}
+
+/** Saves an email for a winner and sends them the "you won" email if they haven't had it. */
+export async function setPrizeEmailAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireOperator();
+  const id = pickIdFrom(formData);
+  if (!id) return { error: "Unknown pick." };
+  const db = getDb();
+  const saved = await setContactEmail(db, id, String(formData.get("email") ?? ""));
+  if (!saved.ok) return { error: saved.reason };
+  const deps = defaultPrizeDeps();
+  const log = deps ? await notifyWinners(db, new Date(), deps, id) : [];
+  refreshPages();
+  const sent = log.some((line) => line.endsWith("emailed"));
+  return { message: sent ? "Saved and emailed them." : `Saved.${log.length ? ` Not emailed: ${log.join("; ")}` : ""}` };
 }
 
 export async function markOperatorSharePaidAction(formData: FormData): Promise<void> {
