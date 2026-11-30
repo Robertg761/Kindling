@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { nominateAction, type FormState } from "../../app/actions";
+import { Match } from "./ui";
 
 export function NominateForm() {
   const [state, action, pending] = useActionState<FormState, FormData>(nominateAction, null);
@@ -22,7 +23,13 @@ export function NominateForm() {
           maxLength={300}
         />
         <button className="btn btn-primary" disabled={pending}>
-          {pending ? "Checking…" : "Nominate"}
+          {pending ? (
+            <>
+              <Match lit size={20} /> Checking…
+            </>
+          ) : (
+            "Nominate"
+          )}
         </button>
       </div>
       {state?.error && (

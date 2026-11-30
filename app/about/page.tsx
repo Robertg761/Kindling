@@ -16,7 +16,7 @@ export default function AboutPage() {
       </p>
 
       <h2>Every month</h2>
-      <ol>
+      <ol className="step-cards">
         <li>
           <strong>Nominate.</strong> Anyone signed in with GitHub can <Link href="/nominate">nominate</Link> up to three
           public projects a month. A project qualifies if it isn&apos;t a fork or archived, has had a push in the last 60

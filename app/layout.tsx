@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "@fontsource-variable/big-shoulders-display";
 import "@fontsource-variable/instrument-sans";
 import { getCurrentUser, isAuthConfigured, isOperator } from "@/lib/auth";
 import { SignInButton, SignOutButton } from "@/components/AuthButtons";
-import { Wordmark } from "@/components/ui";
+import { Embers, Wordmark } from "@/components/ui";
 import { OPERATOR_SHARE_PERCENT } from "@/lib/money";
 import "./globals.css";
 
@@ -17,6 +17,8 @@ export const metadata: Metadata = {
     "Subscribers pool $5 a month and vote on which open-source projects get it. Every $200 in the pot funds another Pick, paid out in the open through Open Collective.",
 };
 
+export const viewport: Viewport = { themeColor: "#100c0a", colorScheme: "dark" };
+
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser().catch(() => null);
   const authReady = isAuthConfigured();
@@ -24,6 +26,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en">
       <body>
+        <Embers />
         <header className="site-header">
           <div className="container header-inner">
             <Link href="/" className="brand" aria-label="Kindling home">
@@ -55,7 +58,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </header>
         <main className="container main">{children}</main>
         <footer className="site-footer">
-          <div className="striker" />
+          <div className="striker coals" aria-hidden="true" />
           <div className="container footer-inner">
             <span>Subscriber money is held and paid out by Open Collective, in public. Kindling keeps {OPERATOR_SHARE_PERCENT}% after fees.</span>
             <span className="footer-links">
