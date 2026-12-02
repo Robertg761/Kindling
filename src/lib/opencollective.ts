@@ -1,7 +1,8 @@
 /**
- * Read-only access to Kindling's collective on Open Collective. Kindling never moves money: the
- * fiscal host holds it and pays winners through public expenses. This module only reads the
- * collective's balance, its active subscriptions and members' public profiles.
+ * Kindling's link to its collective on Open Collective. Kindling never holds money: the fiscal
+ * host does. This module reads the collective's balance, its active subscriptions and members'
+ * public profiles, and, when the operator presses "Send prize", asks Open Collective to send a
+ * Prize (see `src/lib/prizes.ts`). Sending needs OC_PERSONAL_TOKEN from a collective admin.
  *
  * The public API allows 10 requests a minute without a token (100 with OC_PERSONAL_TOKEN), so
  * results are cached for a few minutes.
@@ -219,4 +220,156 @@ export async function getProfile(slug: string, options: { fetchImpl?: FetchLike 
     .map((link) => githubLoginFromUrl(link.url))
     .filter((login): login is string => Boolean(login));
   return { slug: data.account.slug, name: data.account.name, githubLogins: [...new Set(githubLogins)] };
+}
+
+// ---------- Sending prizes (needs OC_PERSONAL_TOKEN with the "orders" and "expenses" scopes) ----------
+
+export function canSendPrizes() {
+  return isFundingConfigured() && Boolean(process.env.OC_PERSONAL_TOKEN?.trim());
+}
+
+const HOST_QUERY = /* GraphQL */ `
+  query KindlingHost($slug: String!) {
+    account(slug: $slug, throwIfMissing: false) {
+      slug
+      isActive
+      ... on AccountWithHost {
+        host {
+          slug
+        }
+      }
+    }
+  }
+`;
+
+/** An Open Collective account and its fiscal host, or null if there's no account by that slug. */
+export async function getAccountHost(
+  slug: string,
+  options: { fetchImpl?: FetchLike } = {},
+): Promise<{ slug: string; hostSlug: string | null; isActive: boolean } | null> {
+  const data = await gql<{ account: { slug: string; isActive: boolean | null; host?: { slug: string } | null } | null }>(
+    HOST_QUERY,
+    { slug },
+    options.fetchImpl ?? fetch,
+  );
+  if (!data.account) return null;
+  return { slug: data.account.slug, hostSlug: data.account.host?.slug ?? null, isActive: data.account.isActive !== false };
+}
+
+const BALANCE_METHOD_QUERY = /* GraphQL */ `
+  query KindlingBalanceMethod($slug: String!) {
+    account(slug: $slug) {
+      paymentMethods(type: [COLLECTIVE]) {
+        id
+      }
+    }
+  }
+`;
+
+const CREATE_ORDER = /* GraphQL */ `
+  mutation KindlingSendPrize($order: OrderCreateInput!) {
+    createOrder(order: $order) {
+      order {
+        id
+        status
+      }
+    }
+  }
+`;
+
+/**
+ * Contributes `cents` from Kindling's collective balance to another collective. Open Collective
+ * only allows this between collectives on the same fiscal host; the money lands right away.
+ */
+export async function contributeFromBalance(
+  input: { from: string; to: string; cents: number; description: string },
+  options: { fetchImpl?: FetchLike } = {},
+): Promise<{ orderId: string; status: string }> {
+  const fetchImpl = options.fetchImpl ?? fetch;
+  const methods = await gql<{ account: { paymentMethods: { id: string }[] | null } | null }>(BALANCE_METHOD_QUERY, { slug: input.from }, fetchImpl);
+  const methodId = methods.account?.paymentMethods?.[0]?.id;
+  if (!methodId) throw new OpenCollectiveError(`Couldn't use ${input.from}'s balance. Is OC_PERSONAL_TOKEN from one of its admins?`);
+  const data = await gql<{ createOrder: { order: { id: string; status: string } } }>(
+    CREATE_ORDER,
+    {
+      order: {
+        fromAccount: { slug: input.from },
+        toAccount: { slug: input.to },
+        amount: { valueInCents: input.cents, currency: CURRENCY },
+        frequency: "ONETIME",
+        paymentMethod: { id: methodId },
+        data: { kindling: input.description },
+      },
+    },
+    fetchImpl,
+  );
+  return { orderId: data.createOrder.order.id, status: data.createOrder.order.status };
+}
+
+const INVITE_EXPENSE = /* GraphQL */ `
+  mutation KindlingInvitePrize($account: AccountReferenceInput!, $expense: ExpenseInviteDraftInput!) {
+    draftExpenseAndInviteUser(account: $account, expense: $expense, skipInvite: false, lockedFields: [AMOUNT, TYPE, DESCRIPTION]) {
+      id
+      status
+    }
+  }
+`;
+
+export type ExpensePayee = { slug: string } | { name: string; email: string };
+
+/**
+ * Drafts a prize expense on Kindling's collective and has Open Collective email the payee an
+ * invitation. The amount, type and title are locked: the payee only confirms who they are and
+ * where the money goes. Open Collective needs those payout details and can't skip them.
+ */
+export async function invitePrizeExpense(
+  input: { from: string; payee: ExpensePayee; cents: number; description: string; note: string },
+  options: { fetchImpl?: FetchLike } = {},
+): Promise<{ expenseId: string; status: string }> {
+  const payee = "slug" in input.payee ? { slug: input.payee.slug } : { name: input.payee.name, email: input.payee.email, isInvite: true };
+  const data = await gql<{ draftExpenseAndInviteUser: { id: string; status: string } }>(
+    INVITE_EXPENSE,
+    {
+      account: { slug: input.from },
+      expense: {
+        type: "INVOICE",
+        description: input.description,
+        currency: CURRENCY,
+        payee,
+        items: [{ description: input.description, amountV2: { valueInCents: input.cents, currency: CURRENCY } }],
+        recipientNote: input.note,
+      },
+    },
+    options.fetchImpl ?? fetch,
+  );
+  return { expenseId: data.draftExpenseAndInviteUser.id, status: data.draftExpenseAndInviteUser.status };
+}
+
+const EXPENSE_QUERY = /* GraphQL */ `
+  query KindlingExpense($id: String!) {
+    expense(expense: { id: $id }) {
+      id
+      status
+    }
+  }
+`;
+
+export async function getExpenseStatus(id: string, options: { fetchImpl?: FetchLike } = {}): Promise<string | null> {
+  const data = await gql<{ expense: { status: string } | null }>(EXPENSE_QUERY, { id }, options.fetchImpl ?? fetch);
+  return data.expense?.status ?? null;
+}
+
+const APPROVE_EXPENSE = /* GraphQL */ `
+  mutation KindlingApprovePrize($id: String!) {
+    processExpense(expense: { id: $id }, action: APPROVE) {
+      id
+      status
+    }
+  }
+`;
+
+/** Approves a submitted prize expense for the collective, so the host can pay it. */
+export async function approveExpense(id: string, options: { fetchImpl?: FetchLike } = {}): Promise<string> {
+  const data = await gql<{ processExpense: { status: string } }>(APPROVE_EXPENSE, { id }, options.fetchImpl ?? fetch);
+  return data.processExpense.status;
 }

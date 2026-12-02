@@ -22,6 +22,10 @@ export type FundingLink = {
 export const PROJECT_STATUSES = ["pending", "approved", "removed"] as const;
 export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
 
+/** How a prize leaves the collective: a contribution to the winner's own collective, or an invited expense. */
+export const PAYOUT_ROUTES = ["contribution", "invite"] as const;
+export type PayoutRoute = (typeof PAYOUT_ROUTES)[number];
+
 const MONTH_PATTERN = "^[0-9]{4}-(0[1-9]|1[0-2])$";
 
 export const users = pgTable("users", {
@@ -123,9 +127,19 @@ export const picks = pgTable(
     voteCount: integer("vote_count").notNull(),
     amountCents: integer("amount_cents").notNull().default(0),
     paidAt: timestamp("paid_at", { withTimezone: true }),
+    /** Set when the operator sends the prize; cleared again if Open Collective refuses it. */
+    payoutRoute: text("payout_route").$type<PayoutRoute>(),
+    /** The Open Collective order id (contribution) or expense id (invite). */
+    ocPayoutId: text("oc_payout_id"),
+    payoutSentAt: timestamp("payout_sent_at", { withTimezone: true }),
+    payoutError: text("payout_error"),
+    /** Where the winner email goes: the owner's public GitHub email, or one the operator typed. */
+    contactEmail: text("contact_email"),
+    notifiedAt: timestamp("notified_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
+    check("picks_payout_route_check", sql`${t.payoutRoute} is null or ${t.payoutRoute} in ('contribution', 'invite')`),
     uniqueIndex("picks_one_project_per_round").on(t.voteMonth, t.projectId),
     uniqueIndex("picks_one_rank_per_round").on(t.voteMonth, t.rank),
     check("picks_month_format", sql`${t.month} ~ ${sql.raw(`'${MONTH_PATTERN}'`)}`),

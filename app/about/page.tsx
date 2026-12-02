@@ -34,7 +34,7 @@ export default function AboutPage() {
           its vote count first wins.
         </li>
         <li>
-          <strong>Pay out.</strong> Each winner gets {formatUsd(PRIZE_CENTS)} through an Open Collective expense, and stays
+          <strong>Pay out.</strong> Each winner gets an email and {formatUsd(PRIZE_CENTS)} through Open Collective: straight into its own collective if it has one, or as a payment it accepts there. It stays
           on Kindling&apos;s past picks. Winners sit out the next 12 months so the prize keeps moving around.
         </li>
       </ol>

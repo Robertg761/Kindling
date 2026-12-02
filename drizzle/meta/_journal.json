@@ -15,6 +15,13 @@
       "when": 1795537825007,
       "tag": "0001_money_model",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796000607216,
+      "tag": "0002_prize_payouts",
+      "breakpoints": true
     }
   ]
 }

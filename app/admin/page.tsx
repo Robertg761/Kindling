@@ -17,7 +17,10 @@ import {
 import { breakdown, formatUsd, OPERATOR_SHARE_PERCENT } from "@/lib/money";
 import { currentVoterSlugs } from "@/lib/eligibility";
 import { formatMonth, monthOf, nextMonth, previousMonth } from "@/lib/month";
-import { collectiveSlug, collectiveUrl, getFunding, OpenCollectiveError } from "@/lib/opencollective";
+import { canSendPrizes, collectiveSlug, collectiveUrl, getFunding, OpenCollectiveError } from "@/lib/opencollective";
+import { isEmailConfigured } from "@/lib/email";
+import { projectCollectiveSlug } from "@/lib/prizes";
+import { PrizeEmailForm, SendPrizeForm } from "@/components/PrizeForms";
 import { approveAction, markOperatorSharePaidAction, markPickPaidAction, removeAction, restoreAction } from "../actions";
 import { SignInButton } from "@/components/AuthButtons";
 import { CloseMonthForm } from "@/components/CloseMonthForm";
@@ -148,26 +151,61 @@ export default async function AdminPage() {
         ) : (
           <>
             <p className="muted measure">
-              Pay these through Open Collective expenses, then mark them paid here so the pot stops setting the money aside.
+              {canSendPrizes()
+                ? "Send prize pays a winner with its own collective on our host straight away. Anyone else gets an Open Collective invitation with the amount filled in; they add payout details, Kindling approves it, the host pays, and it's marked paid here on its own."
+                : "Set OC_PERSONAL_TOKEN (with the orders and expenses scopes) to send prizes from here. Until then, pay through Open Collective and mark them paid."}{" "}
+              {!isEmailConfigured() && "Winner emails are off until RESEND_API_KEY and KINDLING_EMAIL_FROM are set."}
             </p>
             <table className="money-table">
               <thead>
                 <tr><th>For</th><th>Who</th><th className="num">Amount</th><th /></tr>
               </thead>
               <tbody>
-                {unpaidPicks.map((p) => (
-                  <tr key={`pick-${p.id}`}>
-                    <td>{formatMonth(p.month)} prize</td>
-                    <td><a href={projectHref(p.project)}>{p.project.owner}/{p.project.name}</a></td>
-                    <td className="num">{formatUsd(p.amountCents)}</td>
-                    <td className="num">
-                      <form action={markPickPaidAction}>
-                        <input type="hidden" name="pickId" value={p.id} />
-                        <button className="btn btn-outline btn-sm">Mark paid</button>
-                      </form>
-                    </td>
-                  </tr>
-                ))}
+                {unpaidPicks.map((p) => {
+                  const own = projectCollectiveSlug(p.project.fundingLinks);
+                  const name = `${p.project.owner}/${p.project.name}`;
+                  return (
+                    <tr key={`pick-${p.id}`}>
+                      <td>{formatMonth(p.month)} prize</td>
+                      <td>
+                        <a href={projectHref(p.project)}>{name}</a>
+                        <div className="small muted">
+                          {own ? `Open Collective: ${own}. ` : "No Open Collective. "}
+                          {p.notifiedAt
+                            ? `Emailed ${p.contactEmail} on ${p.notifiedAt.toISOString().slice(0, 10)}.`
+                            : p.contactEmail
+                              ? `Email: ${p.contactEmail} (not sent yet).`
+                              : "No public email found."}
+                        </div>
+                        {!p.notifiedAt && <PrizeEmailForm pickId={p.id} current={p.contactEmail} />}
+                        {p.payoutError && <p className="notice notice-error small">{p.payoutError}</p>}
+                      </td>
+                      <td className="num">{formatUsd(p.amountCents)}</td>
+                      <td className="num">
+                        <div className="stack">
+                          {p.payoutSentAt ? (
+                            <span className="small">
+                              Invite sent {p.payoutSentAt.toISOString().slice(0, 10)}, waiting on the winner or host.{" "}
+                              <a href={`${collectiveUrl()}/expenses`} target="_blank" rel="noopener noreferrer">Expenses</a>
+                            </span>
+                          ) : (
+                            canSendPrizes() && (
+                              <SendPrizeForm
+                                pickId={p.id}
+                                label={`Send ${formatUsd(p.amountCents)}`}
+                                confirmText={`Send ${formatUsd(p.amountCents)} to ${name} through Open Collective?`}
+                              />
+                            )
+                          )}
+                          <form action={markPickPaidAction}>
+                            <input type="hidden" name="pickId" value={p.id} />
+                            <button className="btn btn-outline btn-sm">Mark paid</button>
+                          </form>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
                 {unpaidShares.map((r) => (
                   <tr key={`share-${r.id}`}>
                     <td>{formatMonth(r.voteMonth)} operating share ({OPERATOR_SHARE_PERCENT}%)</td>

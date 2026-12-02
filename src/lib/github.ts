@@ -191,3 +191,17 @@ export async function verifyRepository(
     return { ok: false, reason: "Couldn't reach GitHub to check that repository. Try again in a minute." };
   }
 }
+
+/** The public email on a GitHub user or organization profile, if its owner shows one. */
+export async function getOwnerPublicEmail(owner: string, options: { fetchImpl?: FetchLike } = {}): Promise<string | null> {
+  try {
+    const text = await github(`/users/${encodeURIComponent(owner)}`, options.fetchImpl ?? fetch);
+    if (text === null) return null;
+    const email = (JSON.parse(text) as { email?: unknown }).email;
+    return typeof email === "string" && EMAIL_RE.test(email.trim()) ? email.trim() : null;
+  } catch {
+    return null;
+  }
+}
+
+export const EMAIL_RE = /^[^\s@<>"]{1,64}@[A-Za-z0-9.-]{1,253}\.[A-Za-z]{2,}$/;
