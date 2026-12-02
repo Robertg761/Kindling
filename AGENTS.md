@@ -13,7 +13,7 @@ Read `SPEC.md` first. It's the whole plan.
 
 ### Issue tracker
 
-Issues live in this repo's GitHub Issues. See `docs/agents/issue-tracker.md`.
+Issues live in this repo's GitHub Issues, and every open to-do (code or not) gets one. Assign an issue when you start it; close it when done. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
