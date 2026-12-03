@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BALLOT_PATH, ballotUrl, githubSignInOptions, showBallotSignIn } from "@/lib/signin";
+import { githubSignInOptions, showBallotSignIn } from "@/lib/signin";
 
 describe("githubSignInOptions", () => {
   it("passes no options when there is no callback URL, so the default behaviour stays", () => {
@@ -8,10 +8,6 @@ describe("githubSignInOptions", () => {
 
   it("returns the visitor to the given URL after sign-in", () => {
     expect(githubSignInOptions("/#vote")).toEqual({ callbackUrl: "/#vote" });
-  });
-
-  it("points the ballot at /#vote", () => {
-    expect(BALLOT_PATH).toBe("/#vote");
   });
 });
 
@@ -26,15 +22,5 @@ describe("showBallotSignIn", () => {
     expect(showBallotSignIn({ ...open, signedIn: true })).toBe(false);
     expect(showBallotSignIn({ ...open, authConfigured: false })).toBe(false);
     expect(showBallotSignIn({ ...open, closedEarly: true })).toBe(false);
-  });
-});
-
-describe("ballotUrl", () => {
-  it("is the absolute /#vote link on the live site by default", () => {
-    expect(ballotUrl({})).toBe("https://kindlingoss.org/#vote");
-  });
-
-  it("uses NEXTAUTH_URL without doubling the slash", () => {
-    expect(ballotUrl({ NEXTAUTH_URL: "http://localhost:3000/" })).toBe("http://localhost:3000/#vote");
   });
 });

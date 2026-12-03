@@ -24,7 +24,7 @@ export function formatCloseLocal(closeAt: Date, timeZone?: string): string {
   return `${date}, ${time}`;
 }
 
-const unit =(n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const unit = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export function formatCountdown(countdown: Countdown): string {
   if (countdown.kind === "closing") return "Closing now";

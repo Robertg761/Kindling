@@ -7,7 +7,8 @@ import { currentVoterSlugs, subscriptionStatus, votingEligibility } from "@/lib/
 import { formatMonth, monthOf, nextMonth, voteClosesAt, voteScheduledCloseAt } from "@/lib/month";
 import { CloseCountdown } from "@/components/CloseCountdown";
 import { CopyBallotLink } from "@/components/CopyBallotLink";
-import { BALLOT_PATH, ballotUrl, showBallotSignIn } from "@/lib/signin";
+import { showBallotSignIn } from "@/lib/signin";
+import { BALLOT_PATH, ballotUrl } from "@/lib/site";
 import { SignInButton } from "@/components/AuthButtons";
 import { PickCover } from "@/components/PickCover";
 import { Pot } from "@/components/Pot";
@@ -77,7 +78,7 @@ export default async function Home() {
             <p>
               {closed
                 ? `${formatMonth(month)} is closed early. Nominations are still open.`
-                : `One vote per ${collectiveSlug() ? "subscriber" : "member"}, and you can change it until the vote closes. ${totalVotes === 0 ? "No votes yet." : `${totalVotes} vote${totalVotes === 1 ? "" : "s"} so far.`}`}
+                : `One vote per ${collectiveSlug() ? "subscriber" : "member"}, and you can change it until the vote is scheduled to close. ${totalVotes === 0 ? "No votes yet." : `${totalVotes} vote${totalVotes === 1 ? "" : "s"} so far.`}`}
             </p>
             {!closed && <CloseCountdown closesAt={voteScheduledCloseAt(month).toISOString()} />}
             <CopyBallotLink url={ballotUrl()} />
@@ -128,7 +129,7 @@ export default async function Home() {
                     </span>
                   </div>
                   {user && !closed && eligible === true ? (
-                    <VoteForm projectId={project.id} isMyVote={mine} myReason={mine ? myVote?.reason : null} hasOtherVote={eligible === true && !!myVote && myVote.projectId !== project.id} />
+                    <VoteForm projectId={project.id} isMyVote={mine} myReason={mine ? myVote?.reason : null} hasOtherVote={!!myVote && myVote.projectId !== project.id} />
                   ) : showSignIn ? (
                     <SignInButton label="Sign in to vote" className="btn btn-outline btn-sm" callbackUrl={BALLOT_PATH} />
                   ) : (

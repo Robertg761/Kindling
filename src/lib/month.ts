@@ -52,6 +52,5 @@ export const CLOSE_CRON_MINUTE = 5;
  * used for income reporting.
  */
 export function voteScheduledCloseAt(month: Month): Date {
-  const [year, m] = parts(month);
-  return new Date(Date.UTC(year, m, 1, 0, CLOSE_CRON_MINUTE));
+  return new Date(voteClosesAt(month).getTime() + CLOSE_CRON_MINUTE * 60_000);
 }

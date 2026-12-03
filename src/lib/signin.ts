@@ -1,13 +1,3 @@
-import { siteUrl } from "@/lib/site";
-
-// Where sign-in buttons on the home-page ballot send the visitor back to.
-export const BALLOT_PATH = "/#vote";
-
-// The absolute ballot link members share: the site URL plus BALLOT_PATH.
-export function ballotUrl(env?: Record<string, string | undefined>): string {
-  return siteUrl(env) + BALLOT_PATH;
-}
-
 // Options for next-auth's signIn("github", ...). No callback URL keeps the default behaviour.
 export function githubSignInOptions(callbackUrl?: string): { callbackUrl: string } | undefined {
   return callbackUrl ? { callbackUrl } : undefined;
