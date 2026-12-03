@@ -20,7 +20,7 @@ File issues only into the user's own repo. Never file into `mattpocock/skills` (
 
 ## Tracking status: to do, in progress, done
 
-Every open piece of work, code or not (emails, dashboards, decisions), is an issue here. The "Kindling" GitHub Projects board shows them in three columns:
+Every open piece of work, code or not (emails, dashboards, decisions), is an issue here. An issue's status comes from its state, assignee and labels:
 
 - **To do**: open, no assignee and no open PR. `ready-for-agent` means an agent can take it; `ready-for-human` means only Robert can.
 - **In progress**: assigned (`gh issue edit <n> --add-assignee @me` when you start), or has an open PR. A PR body says `Closes #<n>`.

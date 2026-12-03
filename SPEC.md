@@ -29,7 +29,7 @@ A site where the community nominates open-source projects and subscribers vote o
 
    If it passes, the nomination waits for operator approval. If it fails, show the specific reason.
 2. **Vote.** Each subscriber gets **one vote per month** and can change it until the vote closes. Equal weight for everyone regardless of how much they pay.
-3. **Close the month.** On the 1st (Vercel Cron, or a manual operator button), the project with the most votes becomes the Kindling Pick. Ties go to whoever reached that count first. Nominees that didn't win carry over to next month with their votes reset.
+3. **Close the month.** On the 1st (Vercel Cron, or a manual operator button), every $200 in the pot makes one Pick, taken from the top of the vote, so a month can have several Picks. In practice mode the single most-voted project is the Pick, with no prize. Ties at the cutoff go to whoever reached that count first. Nominees that didn't win carry over to next month with their votes reset.
 4. **Kindling Pick page.** A big feature of the winner with its description, stars, recent activity, a "why people voted" list (optional one-line reasons left with votes), and prominent buttons for each funding link.
 5. **Hall of Fame.** A list of past Kindling Picks with month and vote count.
 
@@ -62,13 +62,13 @@ Next.js (App Router) + TypeScript, Auth.js with GitHub OAuth, Neon Postgres + Dr
 
 ## Out of scope for v1
 
-Kindling processing payments itself, AI compute grants, random draws, contributor balances, email notifications, currencies other than USD, teams or orgs, comments.
+Kindling processing payments itself, AI compute grants, random draws, contributor balances, currencies other than USD, teams or orgs, comments.
 
 ## Done means
 
 - [ ] Sign in with GitHub works in production
-- [ ] Nominate → verify → approve → appears on `/`
-- [ ] Vote, change vote, one vote per month enforced in the database
-- [ ] Closing the month creates a Kindling Pick and resets votes
-- [ ] Funding buttons open the project's real funding pages
-- [ ] Deployed, with 3 to 5 real projects seeded by hand
+- [x] Nominate → verify → approve → appears on `/`
+- [x] Vote, change vote, one vote per month enforced in the database
+- [x] Closing the month creates the month's Picks (one per $200 in the pot, or one with no prize in practice mode) and resets votes
+- [x] Funding buttons open the project's real funding pages
+- [x] Deployed, with 3 to 5 real projects seeded by hand
