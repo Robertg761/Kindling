@@ -4,7 +4,7 @@
 
 Kindling is a community-funded pot for open-source projects. Subscribers pay $5 a month or more into the Kindling collective on [Open Collective](https://opencollective.com), vote once a month, and every $200 in the pot becomes a prize for a project at the top of the vote. Each winning project is a Kindling Pick. Open Collective's fiscal host holds the money and pays winners. Kindling's code never holds or processes money; it reads the collective's balance and subscriptions, and when the operator presses "Send prize" it asks Open Collective to pay a winner.
 
-Live at https://kindling-oss.vercel.app. See [`SPEC.md`](SPEC.md) for the v1 plan and [`AGENTS.md`](AGENTS.md) for rules when working on the code.
+Live at https://kindlingoss.org. See [`SPEC.md`](SPEC.md) for the v1 plan and [`AGENTS.md`](AGENTS.md) for rules when working on the code.
 
 ## How it works
 
