@@ -10,14 +10,14 @@ export function countdownTo(closeAt: Date, now: Date): Countdown {
   return { kind: "remaining", days: Math.floor(total / 1440), hours: Math.floor((total % 1440) / 60), minutes: total % 60 };
 }
 
-/** "1 January 2027, 00:05 UTC": the same on server and client. */
+/** "1 January 2027, 00:00 UTC": the same on server and client. */
 export function formatCloseUtc(closeAt: Date): string {
   const date = closeAt.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   const time = closeAt.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "UTC" });
   return `${date}, ${time} UTC`;
 }
 
-/** "31 Dec 2026, 8:35 PM" in the given time zone (the browser's, when omitted). */
+/** "31 Dec 2026, 8:30 PM" in the given time zone (the browser's, when omitted). */
 export function formatCloseLocal(closeAt: Date, timeZone?: string): string {
   const date = closeAt.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone });
   const time = closeAt.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone });

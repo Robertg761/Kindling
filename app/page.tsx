@@ -4,7 +4,7 @@ import { getDb, isDatabaseConfigured } from "@/db";
 import { getCurrentUser, isAuthConfigured } from "@/lib/auth";
 import { getBallot, getFeaturedPicks, getUserVote, getVoteReasons, isVoteClosed } from "@/lib/core";
 import { currentVoterSlugs, subscriptionStatus, votingEligibility } from "@/lib/eligibility";
-import { formatMonth, monthOf, nextMonth, voteClosesAt, voteScheduledCloseAt } from "@/lib/month";
+import { formatMonth, monthOf, nextMonth, voteClosesAt } from "@/lib/month";
 import { CloseCountdown } from "@/components/CloseCountdown";
 import { CopyBallotLink } from "@/components/CopyBallotLink";
 import { showBallotSignIn } from "@/lib/signin";
@@ -80,7 +80,7 @@ export default async function Home() {
                 ? `${formatMonth(month)} is closed early. Nominations are still open.`
                 : `One vote per ${collectiveSlug() ? "subscriber" : "member"}, and you can change it until the vote is scheduled to close. ${totalVotes === 0 ? "No votes yet." : `${totalVotes} vote${totalVotes === 1 ? "" : "s"} so far.`}`}
             </p>
-            {!closed && <CloseCountdown closesAt={voteScheduledCloseAt(month).toISOString()} />}
+            {!closed && <CloseCountdown closesAt={voteClosesAt(month).toISOString()} />}
             <CopyBallotLink url={ballotUrl()} />
           </div>
           <Link href="/nominate" className="btn btn-outline">

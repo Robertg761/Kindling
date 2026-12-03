@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { addMonths, formatMonth, monthOf, nextMonth, previousMonth, voteClosesAt, voteScheduledCloseAt } from "@/lib/month";
+import { addMonths, formatMonth, monthOf, nextMonth, previousMonth, voteClosesAt } from "@/lib/month";
 
 it("does month math in UTC", () => {
   expect(monthOf(new Date("2026-12-31T23:59:59Z"))).toBe("2026-12");
@@ -10,12 +10,7 @@ it("does month math in UTC", () => {
   expect(voteClosesAt("2026-12").toISOString()).toBe("2027-01-01T00:00:00.000Z");
 });
 
-it("keeps voteClosesAt on the 00:00 UTC boundary used for income reporting", () => {
+it("keeps voteClosesAt on the 00:00 UTC boundary used for income reporting and the ballot countdown", () => {
   expect(voteClosesAt("2026-12").toISOString()).toBe("2027-01-01T00:00:00.000Z");
   expect(voteClosesAt("2026-03").toISOString()).toBe("2026-04-01T00:00:00.000Z");
-});
-
-it("schedules the close at 00:05 UTC on the 1st of the following month", () => {
-  expect(voteScheduledCloseAt("2026-12").toISOString()).toBe("2027-01-01T00:05:00.000Z");
-  expect(voteScheduledCloseAt("2026-03").toISOString()).toBe("2026-04-01T00:05:00.000Z");
 });

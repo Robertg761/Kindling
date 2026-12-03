@@ -39,18 +39,3 @@ export function voteClosesAt(month: Month): Date {
   const [year, m] = parts(month);
   return new Date(Date.UTC(year, m, 1));
 }
-
-/**
- * Minute past 00:00 UTC when the daily close-month cron runs. Must match the
- * `5 0 * * *` schedule in vercel.json.
- */
-export const CLOSE_CRON_MINUTE = 5;
-
-/**
- * When the vote for `month` is scheduled to close: the cron minute on the 1st
- * of the next month. Display-only; `voteClosesAt` stays the 00:00 UTC boundary
- * used for income reporting.
- */
-export function voteScheduledCloseAt(month: Month): Date {
-  return new Date(voteClosesAt(month).getTime() + CLOSE_CRON_MINUTE * 60_000);
-}
