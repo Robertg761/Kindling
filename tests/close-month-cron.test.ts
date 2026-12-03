@@ -47,6 +47,12 @@ describe("close-month cron auth", () => {
       expect(await res.json()).toEqual({ error: "unauthorized" });
     }
   });
+
+  it("stays open without a bearer token when CRON_SECRET is unset", async () => {
+    state.db = await decemberVote();
+    vi.useFakeTimers({ toFake: ["Date"], now: CRON_RUN });
+    expect((await get()).status).toBe(200);
+  });
 });
 
 /** A practice-round December 2026 vote: one approved project with one vote. */
@@ -58,13 +64,12 @@ async function decemberVote() {
   await setProjectStatus(db, res.value.project.id, "approved", new Date("2026-12-02T00:00:00Z"));
   const vote = await castVote(db, { user: voter, projectId: res.value.project.id, now: new Date("2026-12-10T00:00:00Z"), eligible: true });
   if (!vote.ok) throw new Error(vote.reason);
-  state.db = db;
   return db;
 }
 
 describe("close-month cron", () => {
   it("closes last month once and reports already-closed on a second run", async () => {
-    const db = await decemberVote();
+    const db = (state.db = await decemberVote());
     vi.useFakeTimers({ toFake: ["Date"], now: CRON_RUN });
 
     const first = await get();
@@ -79,22 +84,20 @@ describe("close-month cron", () => {
     expect(rows.map((r) => r.voteMonth)).toEqual(["2026-12"]);
   });
 
-  it("still closes the month when emailing winners and syncing prizes throw", async () => {
-    const db = await decemberVote();
+  it.each([
+    { failing: "notifyWinners", notified: ["notify failed: Error: down"], synced: ["synced"] },
+    { failing: "syncPrizes", notified: ["notified"], synced: ["sync failed: Error: down"] },
+  ] as const)("still closes the month when $failing throws", async ({ failing, notified, synced }) => {
+    const db = (state.db = await decemberVote());
     vi.useFakeTimers({ toFake: ["Date"], now: CRON_RUN });
     prizes.defaultPrizeDeps.mockReturnValue({ collective: "kindling" });
-    prizes.notifyWinners.mockRejectedValue(new Error("mail down"));
-    prizes.syncPrizes.mockRejectedValue(new Error("oc down"));
+    prizes.notifyWinners.mockResolvedValue(["notified"]);
+    prizes.syncPrizes.mockResolvedValue(["synced"]);
+    prizes[failing].mockRejectedValue(new Error("down"));
 
     const res = await get();
     expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({
-      voteMonth: "2026-12",
-      status: "closed",
-      prizes: { notified: ["notify failed: Error: mail down"], synced: ["sync failed: Error: oc down"] },
-    });
-    expect(prizes.notifyWinners).toHaveBeenCalled();
-    expect(prizes.syncPrizes).toHaveBeenCalled();
+    expect(await res.json()).toMatchObject({ voteMonth: "2026-12", status: "closed", prizes: { notified, synced } });
     expect((await db.select().from(rounds)).map((r) => r.voteMonth)).toEqual(["2026-12"]);
   });
 });
