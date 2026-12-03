@@ -12,11 +12,11 @@ A site where the community nominates open-source projects and subscribers vote o
 - **Subscription:** $5 USD a month minimum, pay more if you like. Only subscribers can vote; every vote counts the same.
 - **Winners:** at closing, pot = collective balance (after card and host fees) − money already owed (unpaid prizes and operator shares) − the operator's 5% of the month's income after fees. Every $200 in the pot is one winner, taken from the top of the vote. Anything under $200 rolls over. Ties at the cutoff go to whoever reached their count first.
 - **Operator share:** Robert keeps 5% of income after fees for running Kindling, paid as a public expense and disclosed on the site. Reviewed at 200 subscribers, with a month's notice before any change.
-- **Practice mode:** until `KINDLING_OC_SLUG` is set, any signed-in member (GitHub account 30+ days old) can vote and the single top project is picked with no prize.
+- **Practice round:** until `KINDLING_OC_SLUG` is set, any signed-in member (GitHub account 30+ days old) can vote and the single top project is the month's one Pick, with no prize.
 
 ## Users
 
-- **Visitors**: browse nominees, see the current Kindling Pick, click through to donate. No account needed.
+- **Visitors**: browse nominees, see this month's Picks, click through to donate. No account needed.
 - **Members**: sign in with GitHub to nominate. Subscribers (who link their Open Collective profile) vote.
 - **Operator** (Robert): approves or removes nominations and closes the monthly vote.
 
@@ -29,15 +29,15 @@ A site where the community nominates open-source projects and subscribers vote o
 
    If it passes, the nomination waits for operator approval. If it fails, show the specific reason.
 2. **Vote.** Each subscriber gets **one vote per month** and can change it until the vote closes. Equal weight for everyone regardless of how much they pay.
-3. **Close the month.** On the 1st (Vercel Cron, or a manual operator button), every $200 in the pot makes one Pick, taken from the top of the vote, so a month can have several Picks. In practice mode the single most-voted project is the Pick, with no prize. Ties at the cutoff go to whoever reached that count first. Nominees that didn't win carry over to next month with their votes reset.
-4. **Kindling Pick page.** A big feature of the winner with its description, stars, recent activity, a "why people voted" list (optional one-line reasons left with votes), and prominent buttons for each funding link.
-5. **Hall of Fame.** A list of past Kindling Picks with month and vote count.
+3. **Close the month.** On the 1st (Vercel Cron, or a manual operator button), every $200 in the pot makes one Pick, taken from the top of the vote, so a month can have several Picks. In a practice round the single most-voted project is the Pick, with no prize. Ties at the cutoff go to whoever reached that count first. Nominees that didn't win carry over to next month with their votes reset.
+4. **Pick page.** A big feature of each Pick with its description, stars, recent activity, a "why people voted" list (optional one-line reasons left with votes), and prominent buttons for each funding link.
+5. **Hall of Fame.** A list of past Picks with month and vote count.
 
 ## Pages
 
-- `/`: the current Kindling Pick, the live vote for next month, and a nominate button
+- `/`: the current month's Picks, the live vote for next month, and a nominate button
 - `/p/[owner]/[repo]`: a nominee's page
-- `/hall`: past picks
+- `/hall`: past Picks
 - `/about`: one short page that says plainly that we don't handle money and links go straight to the project
 - `/admin`: approval queue, remove a nominee, close the month (operator only, by GitHub numeric ID)
 
@@ -69,6 +69,6 @@ Kindling processing payments itself, AI compute grants, random draws, contributo
 - [ ] Sign in with GitHub works in production
 - [x] Nominate → verify → approve → appears on `/`
 - [x] Vote, change vote, one vote per month enforced in the database
-- [x] Closing the month creates the month's Picks (one per $200 in the pot, or one with no prize in practice mode) and resets votes
+- [x] Closing the month creates the month's Picks (one per $200 in the pot, or one with no prize in a practice round) and resets votes
 - [x] Funding buttons open the project's real funding pages
 - [x] Deployed, with 3 to 5 real projects seeded by hand

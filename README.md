@@ -22,9 +22,9 @@ Live at https://kindlingoss.org. See [`SPEC.md`](SPEC.md) for the v1 plan and [`
 - **Pay out.** Each Pick gets an email saying it won. The operator presses "Send prize" in `/admin`: a Pick with its own collective on Kindling's fiscal host gets $200 from Kindling's balance straight away; anyone else gets an Open Collective invitation with the $200 already filled in, adds payout details, and the host pays. Kindling approves the expense and marks it paid by itself. Picks sit out the next 12 months, then return to the ballot.
 - **Operator share.** The operator keeps 5% of income after fees for running Kindling, paid as a public expense and disclosed on `/about`, `/subscribe` and in the footer. It will be reviewed at 200 subscribers, with a month's notice before any change.
 
-### Practice mode
+### Practice round
 
-Until `KINDLING_OC_SLUG` is set, the site runs in practice mode (it's switched on the 1st, right after a close, so a month never changes rules partway through): any signed-in member whose GitHub account is at least 30 days old can vote, each month has exactly one Pick, and there's no prize. Practice picks don't keep a project off later prize ballots.
+Until `KINDLING_OC_SLUG` is set, each month is a practice round (it's switched on the 1st, right after a close, so a month never changes rules partway through): any signed-in member whose GitHub account is at least 30 days old can vote, each month has exactly one Pick, and there's no prize. Practice-round Picks don't keep a project off later prize ballots.
 
 ## Stack
 
