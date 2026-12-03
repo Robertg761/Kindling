@@ -9,3 +9,8 @@ it("does month math in UTC", () => {
   expect(formatMonth("2026-11")).toBe("November 2026");
   expect(voteClosesAt("2026-12").toISOString()).toBe("2027-01-01T00:00:00.000Z");
 });
+
+it("keeps voteClosesAt on the 00:00 UTC boundary used for income reporting and the ballot countdown", () => {
+  expect(voteClosesAt("2026-12").toISOString()).toBe("2027-01-01T00:00:00.000Z");
+  expect(voteClosesAt("2026-03").toISOString()).toBe("2026-04-01T00:00:00.000Z");
+});

@@ -5,6 +5,10 @@ import { getCurrentUser, isAuthConfigured } from "@/lib/auth";
 import { getBallot, getFeaturedPicks, getUserVote, getVoteReasons, isVoteClosed } from "@/lib/core";
 import { currentVoterSlugs, subscriptionStatus, votingEligibility } from "@/lib/eligibility";
 import { formatMonth, monthOf, nextMonth, voteClosesAt } from "@/lib/month";
+import { CloseCountdown } from "@/components/CloseCountdown";
+import { CopyBallotLink } from "@/components/CopyBallotLink";
+import { showBallotSignIn } from "@/lib/signin";
+import { BALLOT_PATH, ballotUrl } from "@/lib/site";
 import { SignInButton } from "@/components/AuthButtons";
 import { PickCover } from "@/components/PickCover";
 import { Pot } from "@/components/Pot";
@@ -41,7 +45,7 @@ export default async function Home() {
   const status = user ? await subscriptionStatus(user) : null;
   const eligible = user && status ? votingEligibility(user, status, now) : null;
   const next = formatMonth(nextMonth(month));
-  const closesOn = dayFormat.format(voteClosesAt(month));
+  const showSignIn = showBallotSignIn({ signedIn: !!user, authConfigured: isAuthConfigured(), closedEarly: closed });
 
   return (
     <>
@@ -74,18 +78,20 @@ export default async function Home() {
             <p>
               {closed
                 ? `${formatMonth(month)} is closed early. Nominations are still open.`
-                : `One vote per ${collectiveSlug() ? "subscriber" : "member"}, and you can change it until ${closesOn}. ${totalVotes === 0 ? "No votes yet." : `${totalVotes} vote${totalVotes === 1 ? "" : "s"} so far.`}`}
+                : `One vote per ${collectiveSlug() ? "subscriber" : "member"}, and you can change it until the vote is scheduled to close. ${totalVotes === 0 ? "No votes yet." : `${totalVotes} vote${totalVotes === 1 ? "" : "s"} so far.`}`}
             </p>
+            {!closed && <CloseCountdown closesAt={voteClosesAt(month).toISOString()} />}
+            <CopyBallotLink url={ballotUrl()} />
           </div>
           <Link href="/nominate" className="btn btn-outline">
             Nominate a project
           </Link>
         </div>
 
-        {!user && isAuthConfigured() && !closed && (
+        {showSignIn && (
           <div className="signin-bar">
             <p>{collectiveSlug() ? "Subscribers vote. " : ""}Sign in with GitHub to vote or nominate. Kindling only reads your public profile.</p>
-            <SignInButton />
+            <SignInButton callbackUrl={BALLOT_PATH} />
           </div>
         )}
         {user && eligible !== true && !closed && (
@@ -123,7 +129,9 @@ export default async function Home() {
                     </span>
                   </div>
                   {user && !closed && eligible === true ? (
-                    <VoteForm projectId={project.id} isMyVote={mine} myReason={mine ? myVote?.reason : null} />
+                    <VoteForm projectId={project.id} isMyVote={mine} myReason={mine ? myVote?.reason : null} hasOtherVote={!!myVote && myVote.projectId !== project.id} />
+                  ) : showSignIn ? (
+                    <SignInButton label="Sign in to vote" className="btn btn-outline btn-sm" callbackUrl={BALLOT_PATH} />
                   ) : (
                     <span />
                   )}

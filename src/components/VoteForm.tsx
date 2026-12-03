@@ -1,9 +1,20 @@
 "use client";
 
 import { useActionState } from "react";
+import { voteButtonLabel } from "@/lib/vote-label";
 import { voteAction, withdrawVoteAction, type FormState } from "../../app/actions";
 
-export function VoteForm({ projectId, isMyVote, myReason }: { projectId: number; isMyVote: boolean; myReason?: string | null }) {
+export function VoteForm({
+  projectId,
+  isMyVote,
+  myReason,
+  hasOtherVote = false,
+}: {
+  projectId: number;
+  isMyVote: boolean;
+  myReason?: string | null;
+  hasOtherVote?: boolean;
+}) {
   const [state, action, pending] = useActionState<FormState, FormData>(voteAction, null);
 
   if (isMyVote) {
@@ -14,6 +25,12 @@ export function VoteForm({ projectId, isMyVote, myReason }: { projectId: number;
         <form action={withdrawVoteAction}>
           <button className="btn-quiet small">Remove my vote</button>
         </form>
+        {/* The page revalidates after a vote and this row becomes "Your vote", so the confirmation lives here too. */}
+        {state?.message && (
+          <p className="notice small" role="status">
+            {state.message}
+          </p>
+        )}
       </div>
     );
   }
@@ -23,7 +40,7 @@ export function VoteForm({ projectId, isMyVote, myReason }: { projectId: number;
       <input type="hidden" name="projectId" value={projectId} />
       <input name="reason" className="input input-sm" placeholder="Why this one? (optional)" maxLength={140} aria-label="Why you're voting for it (optional)" />
       <button className="btn btn-primary btn-sm" disabled={pending}>
-        {pending ? "Voting…" : "Vote"}
+        {voteButtonLabel({ hasOtherVote, pending })}
       </button>
       {state?.error && (
         <p className="notice notice-error small" role="alert">
