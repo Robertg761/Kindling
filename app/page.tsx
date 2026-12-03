@@ -128,7 +128,7 @@ export default async function Home() {
                     </span>
                   </div>
                   {user && !closed && eligible === true ? (
-                    <VoteForm projectId={project.id} isMyVote={mine} myReason={mine ? myVote?.reason : null} />
+                    <VoteForm projectId={project.id} isMyVote={mine} myReason={mine ? myVote?.reason : null} hasOtherVote={eligible === true && !!myVote && myVote.projectId !== project.id} />
                   ) : showSignIn ? (
                     <SignInButton label="Sign in to vote" className="btn btn-outline btn-sm" callbackUrl={BALLOT_PATH} />
                   ) : (

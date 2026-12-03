@@ -113,7 +113,7 @@ export default async function ProjectPage({ params, searchParams }: Props) {
             </p>
           </div>
           {canVote ? (
-            <VoteForm projectId={project.id} isMyVote={mine} myReason={mine ? myVote?.reason : null} />
+            <VoteForm projectId={project.id} isMyVote={mine} myReason={mine ? myVote?.reason : null} hasOtherVote={!!myVote && myVote.projectId !== project.id} />
           ) : typeof eligible === "string" ? (
             <div className="stack" style={{ alignItems: "flex-end", maxWidth: 360 }}>
               <span className="small muted" style={{ textAlign: "right" }}>{eligible}</span>
