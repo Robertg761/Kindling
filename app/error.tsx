@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-export default function Error({ retry }: { error: unknown; retry: () => void }) {
+export default function ErrorPage({ retry }: { error: unknown; retry: () => void }) {
   return (
     <div className="empty measure">
       <h1>Something went wrong</h1>

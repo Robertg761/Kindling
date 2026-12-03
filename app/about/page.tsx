@@ -84,7 +84,7 @@ export default function AboutPage() {
         with Open Collective.
       </p>
       <p>
-        When you sign in, GitHub asks you to let Kindling read your email address. Kindling doesn&apos;t save it. The only
+        When you sign in, GitHub asks you to let Kindling read your email address. Kindling doesn&apos;t store it in its database. The only
         emails Kindling keeps are for contacting a Pick that won a prize: the project owner&apos;s public GitHub email, or
         one the operator adds.
       </p>
