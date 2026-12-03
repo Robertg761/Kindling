@@ -6,15 +6,27 @@ import { getCurrentUser, isAuthConfigured, isOperator } from "@/lib/auth";
 import { SignInButton, SignOutButton } from "@/components/AuthButtons";
 import { Embers, Wordmark } from "@/components/ui";
 import { OPERATOR_SHARE_PERCENT } from "@/lib/money";
+import { SHARE_DESCRIPTION, siteUrl } from "@/lib/site";
 import "./globals.css";
 
 // The header shows who is signed in, so every page renders per request.
 export const dynamic = "force-dynamic";
 
+const TITLE = "Kindling: a little fuel for good projects";
+
 export const metadata: Metadata = {
-  title: { default: "Kindling: a little fuel for good projects", template: "%s | Kindling" },
+  metadataBase: new URL(siteUrl()),
+  title: { default: TITLE, template: "%s | Kindling" },
   description:
     "Subscribers pool $5 a month and vote on which open-source projects get it. Every $200 in the pot funds another Pick, paid out in the open through Open Collective.",
+  openGraph: {
+    type: "website",
+    siteName: "Kindling",
+    title: TITLE,
+    description: SHARE_DESCRIPTION,
+    url: "/",
+  },
+  twitter: { card: "summary_large_image", title: TITLE, description: SHARE_DESCRIPTION },
 };
 
 export const viewport: Viewport = { themeColor: "#100c0a", colorScheme: "dark" };

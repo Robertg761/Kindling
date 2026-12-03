@@ -22,6 +22,7 @@ import type { Result } from "./core";
 import { sendEmail, isEmailConfigured, type Email } from "./email";
 import { EMAIL_RE, getOwnerPublicEmail } from "./github";
 import { formatUsd } from "./money";
+import { siteUrl } from "./site";
 import { formatMonth } from "./month";
 import {
   approveExpense,
@@ -53,7 +54,7 @@ export function defaultPrizeDeps(): PrizeDeps | null {
   if (!collective) return null;
   return {
     collective,
-    siteUrl: (process.env.NEXTAUTH_URL?.trim() || "https://kindlingoss.org").replace(/\/+$/, ""),
+    siteUrl: siteUrl(),
     lookupAccount: (slug) => getAccountHost(slug),
     contribute: (input) => contributeFromBalance(input),
     invite: (input) => invitePrizeExpense(input),
