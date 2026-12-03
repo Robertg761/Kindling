@@ -1,0 +1,100 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { rounds } from "@/db/schema";
+import type { Db } from "@/db/types";
+import { castVote, nominate, setProjectStatus, upsertUser } from "@/lib/core";
+import { fakeRepo, testDb } from "./db";
+
+const state = vi.hoisted(() => ({ db: null as Db | null }));
+const prizes = vi.hoisted(() => ({ defaultPrizeDeps: vi.fn(), notifyWinners: vi.fn(), syncPrizes: vi.fn() }));
+
+vi.mock("@/db", () => ({
+  getDb: () => {
+    if (!state.db) throw new Error("test db not set");
+    return state.db;
+  },
+}));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("@/lib/prizes", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/prizes")>()), ...prizes }));
+
+const { GET } = await import("../app/api/cron/close-month/route");
+
+const OLD = new Date("2020-01-01T00:00:00Z");
+// The cron runs on 1 January 2027, so the month it closes is December 2026.
+const CRON_RUN = new Date("2027-01-01T00:05:00Z");
+
+const CRON_URL = "https://kindlingoss.org/api/cron/close-month";
+const get = (headers: HeadersInit = {}) => GET(new Request(CRON_URL, { headers }));
+
+beforeEach(() => {
+  vi.stubEnv("CRON_SECRET", "");
+  vi.stubEnv("KINDLING_OC_SLUG", "");
+  prizes.defaultPrizeDeps.mockReturnValue(null);
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.useRealTimers();
+  state.db = null;
+  vi.resetAllMocks();
+});
+
+describe("close-month cron auth", () => {
+  it("rejects a missing or wrong bearer token when CRON_SECRET is set", async () => {
+    vi.stubEnv("CRON_SECRET", "s3cret");
+    for (const authorization of [null, "Bearer nope", "s3cret", "bearer s3cret"]) {
+      const res = await get(authorization ? { authorization } : {});
+      expect(res.status).toBe(401);
+      expect(await res.json()).toEqual({ error: "unauthorized" });
+    }
+  });
+});
+
+/** A practice-round December 2026 vote: one approved project with one vote. */
+async function decemberVote() {
+  const db = await testDb();
+  const voter = await upsertUser(db, { githubId: "1", login: "voter", avatarUrl: null, githubCreatedAt: OLD });
+  const res = await nominate(db, { userId: voter.id, repo: fakeRepo("spark"), now: new Date("2026-12-02T00:00:00Z") });
+  if (!res.ok) throw new Error(res.reason);
+  await setProjectStatus(db, res.value.project.id, "approved", new Date("2026-12-02T00:00:00Z"));
+  const vote = await castVote(db, { user: voter, projectId: res.value.project.id, now: new Date("2026-12-10T00:00:00Z"), eligible: true });
+  if (!vote.ok) throw new Error(vote.reason);
+  state.db = db;
+  return db;
+}
+
+describe("close-month cron", () => {
+  it("closes last month once and reports already-closed on a second run", async () => {
+    const db = await decemberVote();
+    vi.useFakeTimers({ toFake: ["Date"], now: CRON_RUN });
+
+    const first = await get();
+    expect(first.status).toBe(200);
+    expect(await first.json()).toMatchObject({ voteMonth: "2026-12", status: "closed", funded: false, winners: ["octo/spark"] });
+
+    const second = await get();
+    expect(second.status).toBe(200);
+    expect(await second.json()).toMatchObject({ voteMonth: "2026-12", status: "already-closed" });
+
+    const rows = await db.select().from(rounds);
+    expect(rows.map((r) => r.voteMonth)).toEqual(["2026-12"]);
+  });
+
+  it("still closes the month when emailing winners and syncing prizes throw", async () => {
+    const db = await decemberVote();
+    vi.useFakeTimers({ toFake: ["Date"], now: CRON_RUN });
+    prizes.defaultPrizeDeps.mockReturnValue({ collective: "kindling" });
+    prizes.notifyWinners.mockRejectedValue(new Error("mail down"));
+    prizes.syncPrizes.mockRejectedValue(new Error("oc down"));
+
+    const res = await get();
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({
+      voteMonth: "2026-12",
+      status: "closed",
+      prizes: { notified: ["notify failed: Error: mail down"], synced: ["sync failed: Error: oc down"] },
+    });
+    expect(prizes.notifyWinners).toHaveBeenCalled();
+    expect(prizes.syncPrizes).toHaveBeenCalled();
+    expect((await db.select().from(rounds)).map((r) => r.voteMonth)).toEqual(["2026-12"]);
+  });
+});
