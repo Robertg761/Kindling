@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MIN_ACCOUNT_AGE_DAYS } from "@/lib/core";
 import { BASE_PRICE_CENTS, formatUsd, OPERATOR_SHARE_PERCENT, PRIZE_CENTS } from "@/lib/money";
-import { collectiveUrl } from "@/lib/opencollective";
+import { collectiveSlug, collectiveUrl } from "@/lib/opencollective";
 
 export const metadata: Metadata = { title: "How it works" };
 
 export default function AboutPage() {
   const collective = collectiveUrl();
+  const practice = !collectiveSlug();
   return (
     <article className="prose">
       <h1>How Kindling works</h1>
@@ -23,10 +25,19 @@ export default function AboutPage() {
           days, and has funding links in its <code>.github/FUNDING.yml</code>. A person approves each one before it
           reaches the ballot.
         </li>
-        <li>
-          <strong>Vote.</strong> Subscribers get one vote a month and can change it until the month ends. Every vote
-          counts the same no matter how much you pay. Paying is also what keeps bots and vote farms out.
-        </li>
+        {practice ? (
+          <li>
+            <strong>Vote.</strong> Subscriptions open soon. Until then it&apos;s a practice round: any signed-in member
+            whose GitHub account is at least {MIN_ACCOUNT_AGE_DAYS} days old gets one vote a month and can change it until
+            the vote closes. The most-voted project becomes the month&apos;s Pick, with no prize money. Once subscriptions
+            open, only subscribers vote.
+          </li>
+        ) : (
+          <li>
+            <strong>Vote.</strong> Subscribers get one vote a month and can change it until the month ends. Every vote
+            counts the same no matter how much you pay. Paying is also what keeps bots and vote farms out.
+          </li>
+        )}
         <li>
           <strong>Pick.</strong> On the 1st the vote closes. Every {formatUsd(PRIZE_CENTS)} in the pot picks one winner,
           starting from the top of the vote. So {formatUsd(PRIZE_CENTS * 3)} means three winners, and anything under{" "}
@@ -71,6 +82,11 @@ export default function AboutPage() {
         Your GitHub username, avatar, numeric ID and account creation date, the Open Collective profile you link, and your
         nominations and votes. Vote reasons you write are shown publicly on the project&apos;s page. Payment details stay
         with Open Collective.
+      </p>
+      <p>
+        When you sign in, GitHub asks you to let Kindling read your email address. Kindling doesn&apos;t save it. The only
+        emails Kindling keeps are for contacting a Pick that won a prize: the project owner&apos;s public GitHub email, or
+        one the operator adds.
       </p>
     </article>
   );
