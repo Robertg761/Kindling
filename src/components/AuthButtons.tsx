@@ -1,10 +1,19 @@
 "use client";
 
 import { signIn, signOut } from "next-auth/react";
+import { githubSignInOptions } from "@/lib/signin";
 
-export function SignInButton({ label = "Sign in with GitHub", className = "btn btn-primary" }: { label?: string; className?: string }) {
+export function SignInButton({
+  label = "Sign in with GitHub",
+  className = "btn btn-primary",
+  callbackUrl,
+}: {
+  label?: string;
+  className?: string;
+  callbackUrl?: string;
+}) {
   return (
-    <button type="button" className={className} onClick={() => signIn("github")}>
+    <button type="button" className={className} onClick={() => signIn("github", githubSignInOptions(callbackUrl))}>
       <GitHubMark /> {label}
     </button>
   );
