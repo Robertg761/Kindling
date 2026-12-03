@@ -5,6 +5,7 @@ import { getCurrentUser, isAuthConfigured } from "@/lib/auth";
 import { getBallot, getFeaturedPicks, getUserVote, getVoteReasons, isVoteClosed } from "@/lib/core";
 import { currentVoterSlugs, subscriptionStatus, votingEligibility } from "@/lib/eligibility";
 import { formatMonth, monthOf, nextMonth, voteClosesAt } from "@/lib/month";
+import { BALLOT_PATH, showBallotSignIn } from "@/lib/signin";
 import { SignInButton } from "@/components/AuthButtons";
 import { PickCover } from "@/components/PickCover";
 import { Pot } from "@/components/Pot";
@@ -42,6 +43,7 @@ export default async function Home() {
   const eligible = user && status ? votingEligibility(user, status, now) : null;
   const next = formatMonth(nextMonth(month));
   const closesOn = dayFormat.format(voteClosesAt(month));
+  const showSignIn = showBallotSignIn({ signedIn: !!user, authConfigured: isAuthConfigured(), closedEarly: closed });
 
   return (
     <>
@@ -82,10 +84,10 @@ export default async function Home() {
           </Link>
         </div>
 
-        {!user && isAuthConfigured() && !closed && (
+        {showSignIn && (
           <div className="signin-bar">
             <p>{collectiveSlug() ? "Subscribers vote. " : ""}Sign in with GitHub to vote or nominate. Kindling only reads your public profile.</p>
-            <SignInButton />
+            <SignInButton callbackUrl={BALLOT_PATH} />
           </div>
         )}
         {user && eligible !== true && !closed && (
@@ -124,6 +126,8 @@ export default async function Home() {
                   </div>
                   {user && !closed && eligible === true ? (
                     <VoteForm projectId={project.id} isMyVote={mine} myReason={mine ? myVote?.reason : null} hasOtherVote={eligible === true && !!myVote && myVote.projectId !== project.id} />
+                  ) : showSignIn ? (
+                    <SignInButton label="Sign in to vote" className="btn btn-outline btn-sm" callbackUrl={BALLOT_PATH} />
                   ) : (
                     <span />
                   )}
