@@ -123,7 +123,7 @@ export default async function Home() {
                     </span>
                   </div>
                   {user && !closed && eligible === true ? (
-                    <VoteForm projectId={project.id} isMyVote={mine} myReason={mine ? myVote?.reason : null} />
+                    <VoteForm projectId={project.id} isMyVote={mine} myReason={mine ? myVote?.reason : null} hasOtherVote={eligible === true && !!myVote && myVote.projectId !== project.id} />
                   ) : (
                     <span />
                   )}
