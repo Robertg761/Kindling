@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { rounds } from "@/db/schema";
+import { picks, rounds, votes } from "@/db/schema";
 import type { Db } from "@/db/types";
-import { castVote, nominate, setProjectStatus, upsertUser } from "@/lib/core";
+import { castVote, getFeaturedPicks, nominate, setProjectStatus, upsertUser } from "@/lib/core";
 import { fakeRepo, testDb } from "./db";
 
 const state = vi.hoisted(() => ({ db: null as Db | null }));
@@ -99,5 +99,47 @@ describe("close-month cron", () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({ voteMonth: "2026-12", status: "closed", prizes: { notified, synced } });
     expect((await db.select().from(rounds)).map((r) => r.voteMonth)).toEqual(["2026-12"]);
+  });
+});
+
+describe("close-month cron across the new year", () => {
+  /** A December 2026 vote cast in the last second of the year. */
+  async function lastSecondDecemberVote() {
+    const db = await testDb();
+    const voter = await upsertUser(db, { githubId: "1", login: "voter", avatarUrl: null, githubCreatedAt: OLD });
+    const res = await nominate(db, { userId: voter.id, repo: fakeRepo("spark"), now: new Date("2026-12-02T00:00:00Z") });
+    if (!res.ok) throw new Error(res.reason);
+    await setProjectStatus(db, res.value.project.id, "approved", new Date("2026-12-02T00:00:00Z"));
+    const vote = await castVote(db, { user: voter, projectId: res.value.project.id, now: new Date("2026-12-31T23:59:59Z"), eligible: true });
+    if (!vote.ok) throw new Error(vote.reason);
+    return { db, voter, projectId: res.value.project.id };
+  }
+
+  it("closes December 2026 at 00:05 UTC on 1 January 2027 and features the January 2027 Pick", async () => {
+    const { db } = await lastSecondDecemberVote();
+    state.db = db;
+    expect((await db.select().from(votes)).map((v) => v.month)).toEqual(["2026-12"]);
+    vi.useFakeTimers({ toFake: ["Date"], now: CRON_RUN });
+
+    const res = await get();
+    expect(await res.json()).toMatchObject({ voteMonth: "2026-12", status: "closed", winners: ["octo/spark"] });
+    expect((await db.select().from(rounds)).map((r) => [r.voteMonth, r.month])).toEqual([["2026-12", "2027-01"]]);
+    expect((await db.select().from(picks)).map((p) => [p.voteMonth, p.month, p.voteCount])).toEqual([["2026-12", "2027-01", 1]]);
+    expect((await getFeaturedPicks(db, "2027-01")).map((p) => p.project.name)).toEqual(["spark"]);
+  });
+
+  it("closes November, not December, on 31 December, and January on 1 February", async () => {
+    state.db = await testDb();
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-31T00:05:00Z") });
+    expect(await (await get()).json()).toMatchObject({ voteMonth: "2026-11" });
+    vi.setSystemTime(new Date("2027-02-01T00:05:00Z"));
+    expect(await (await get()).json()).toMatchObject({ voteMonth: "2027-01" });
+  });
+
+  it("stores a vote cast at 00:00 UTC on 1 January 2027 as a January 2027 vote", async () => {
+    const { db, voter, projectId } = await lastSecondDecemberVote();
+    const vote = await castVote(db, { user: voter, projectId, now: new Date("2027-01-01T00:00:00Z"), eligible: true });
+    expect(vote.ok).toBe(true);
+    expect((await db.select().from(votes)).map((v) => v.month).sort()).toEqual(["2026-12", "2027-01"]);
   });
 });

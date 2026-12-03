@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getDb, isDatabaseConfigured } from "@/db";
 import { getCurrentUser, isAuthConfigured, isOperator } from "@/lib/auth";
-import { getPicksForProject, getProjectBySlug, getUserVote, getVoteCount, getVoteReasons, isVoteClosed } from "@/lib/core";
+import { getPicksForProject, getProjectBySlug, getUserVote, getVoteCount, getVoteReasons, isOnBallot, isVoteClosed } from "@/lib/core";
 import { currentVoterSlugs, subscriptionStatus, votingEligibility } from "@/lib/eligibility";
 import { formatUsd } from "@/lib/money";
 import Link from "next/link";
@@ -41,15 +41,15 @@ export default async function ProjectPage({ params, searchParams }: Props) {
   const now = new Date();
   const month = monthOf(now);
   const voterSlugs = await currentVoterSlugs().catch(() => null);
-  const [pickRows, votes, myVote, closed] = await Promise.all([
+  const [pickRows, votes, myVote, closed, onBallot] = await Promise.all([
     getPicksForProject(db, project.id),
     getVoteCount(db, project.id, month, voterSlugs),
     user ? getUserVote(db, user.id, month) : null,
     isVoteClosed(db, month),
+    isOnBallot(db, project, month),
   ]);
   const latestPick = pickRows[0];
   const reasons = latestPick ? await getVoteReasons(db, project.id, latestPick.voteMonth) : [];
-  const onBallot = project.status === "approved" && !latestPick;
   const eligible = user && onBallot && !closed ? votingEligibility(user, await subscriptionStatus(user), now) : null;
   const canVote = eligible === true;
   const mine = canVote && myVote?.projectId === project.id;
