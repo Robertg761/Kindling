@@ -6,7 +6,8 @@ import { getBallot, getFeaturedPicks, getUserVote, getVoteReasons, isVoteClosed 
 import { currentVoterSlugs, subscriptionStatus, votingEligibility } from "@/lib/eligibility";
 import { formatMonth, monthOf, nextMonth, voteClosesAt, voteScheduledCloseAt } from "@/lib/month";
 import { CloseCountdown } from "@/components/CloseCountdown";
-import { BALLOT_PATH, showBallotSignIn } from "@/lib/signin";
+import { CopyBallotLink } from "@/components/CopyBallotLink";
+import { BALLOT_PATH, ballotUrl, showBallotSignIn } from "@/lib/signin";
 import { SignInButton } from "@/components/AuthButtons";
 import { PickCover } from "@/components/PickCover";
 import { Pot } from "@/components/Pot";
@@ -79,6 +80,7 @@ export default async function Home() {
                 : `One vote per ${collectiveSlug() ? "subscriber" : "member"}, and you can change it until the vote closes. ${totalVotes === 0 ? "No votes yet." : `${totalVotes} vote${totalVotes === 1 ? "" : "s"} so far.`}`}
             </p>
             {!closed && <CloseCountdown closesAt={voteScheduledCloseAt(month).toISOString()} />}
+            <CopyBallotLink url={ballotUrl()} />
           </div>
           <Link href="/nominate" className="btn btn-outline">
             Nominate a project
