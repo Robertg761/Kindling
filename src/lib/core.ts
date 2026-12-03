@@ -154,6 +154,11 @@ export async function isPastWinner(db: Db, projectId: number, voteMonth: Month):
   return Boolean(row);
 }
 
+/** Whether `project` is on `voteMonth`'s ballot: the same rule `getBallot` applies to every project. */
+export async function isOnBallot(db: Db, project: Pick<Project, "id" | "status">, voteMonth: Month): Promise<boolean> {
+  return project.status === "approved" && !(await isPastWinner(db, project.id, voteMonth));
+}
+
 // ---------- Voting ----------
 
 export type BallotEntry = Project & { votes: number };

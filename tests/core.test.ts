@@ -11,8 +11,10 @@ import {
   getBallot,
   getFeaturedPicks,
   getHallOfFame,
+  getProjectBySlug,
   getUserVote,
   getVoteReasons,
+  isOnBallot,
   nominate,
   setProjectStatus,
   upsertUser,
@@ -171,6 +173,43 @@ describe("closing the month", () => {
     await setProjectStatus(db, a.id, "removed", at("2026-11-04T00:00:00Z"));
     const removed = await closeVoting(db, "2026-11", null);
     expect(removed.status === "closed" && removed.winners.length).toBe(0);
+  });
+});
+
+describe("ballot eligibility for one project", () => {
+  /** A project with one vote in `voteMonth`, closed as a practice round or with one paid prize. */
+  async function pickedIn(voteMonth: string, paid: boolean) {
+    const { db, mkUser, mkProject } = await setup();
+    const u = await mkUser(1);
+    const a = await mkProject("a", u.id);
+    await castVote(db, { user: u, projectId: a.id, now: at(`${voteMonth}-03T00:00:00Z`), eligible: true });
+    await closeVoting(db, voteMonth, paid ? { balanceCents: 20_000, netReceivedCents: 0 } : null);
+    return { db, project: (await getProjectBySlug(db, a.owner, a.name))! };
+  }
+  const onHomeBallot = async (db: Awaited<ReturnType<typeof testDb>>, id: number, month: string) =>
+    (await getBallot(db, month)).some((p) => p.id === id);
+
+  it.each([
+    { case: "a practice-round Pick last month", voteMonth: "2026-12", paid: false, expected: true },
+    { case: "a paid Pick last month", voteMonth: "2026-12", paid: true, expected: false },
+    { case: "a paid Pick 13 months ago", voteMonth: "2025-12", paid: true, expected: true },
+  ])("matches the home ballot for $case", async ({ voteMonth, paid, expected }) => {
+    const { db, project } = await pickedIn(voteMonth, paid);
+    expect(await isOnBallot(db, project, "2027-01")).toBe(expected);
+    expect(await onHomeBallot(db, project.id, "2027-01")).toBe(expected);
+  });
+
+  it("keeps pending and removed projects off the ballot", async () => {
+    const { db, mkUser, mkProject } = await setup();
+    const u = await mkUser(1);
+    const pending = await mkProject("pending", u.id, false);
+    const removed = await mkProject("removed", u.id);
+    await setProjectStatus(db, removed.id, "removed", at("2026-12-04T00:00:00Z"));
+    for (const { owner, name } of [pending, removed]) {
+      const p = (await getProjectBySlug(db, owner, name))!;
+      expect(await isOnBallot(db, p, "2027-01")).toBe(false);
+      expect(await onHomeBallot(db, p.id, "2027-01")).toBe(false);
+    }
   });
 });
 
