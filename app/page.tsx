@@ -4,7 +4,8 @@ import { getDb, isDatabaseConfigured } from "@/db";
 import { getCurrentUser, isAuthConfigured } from "@/lib/auth";
 import { getBallot, getFeaturedPicks, getUserVote, getVoteReasons, isVoteClosed } from "@/lib/core";
 import { currentVoterSlugs, subscriptionStatus, votingEligibility } from "@/lib/eligibility";
-import { formatMonth, monthOf, nextMonth, voteClosesAt } from "@/lib/month";
+import { formatMonth, monthOf, nextMonth, voteClosesAt, voteScheduledCloseAt } from "@/lib/month";
+import { CloseCountdown } from "@/components/CloseCountdown";
 import { SignInButton } from "@/components/AuthButtons";
 import { PickCover } from "@/components/PickCover";
 import { Pot } from "@/components/Pot";
@@ -41,7 +42,6 @@ export default async function Home() {
   const status = user ? await subscriptionStatus(user) : null;
   const eligible = user && status ? votingEligibility(user, status, now) : null;
   const next = formatMonth(nextMonth(month));
-  const closesOn = dayFormat.format(voteClosesAt(month));
 
   return (
     <>
@@ -74,8 +74,9 @@ export default async function Home() {
             <p>
               {closed
                 ? `${formatMonth(month)} is closed early. Nominations are still open.`
-                : `One vote per ${collectiveSlug() ? "subscriber" : "member"}, and you can change it until ${closesOn}. ${totalVotes === 0 ? "No votes yet." : `${totalVotes} vote${totalVotes === 1 ? "" : "s"} so far.`}`}
+                : `One vote per ${collectiveSlug() ? "subscriber" : "member"}, and you can change it until the vote closes. ${totalVotes === 0 ? "No votes yet." : `${totalVotes} vote${totalVotes === 1 ? "" : "s"} so far.`}`}
             </p>
+            {!closed && <CloseCountdown closesAt={voteScheduledCloseAt(month).toISOString()} />}
           </div>
           <Link href="/nominate" className="btn btn-outline">
             Nominate a project
