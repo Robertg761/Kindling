@@ -1,3 +1,5 @@
+import { EMAIL_RE } from "./github";
+
 /** The public URL of this site: NEXTAUTH_URL without trailing slashes, else the live site. */
 export function siteUrl(env: Record<string, string | undefined> = process.env): string {
   return (env.NEXTAUTH_URL?.trim() || "https://kindlingoss.org").replace(/\/+$/, "");
@@ -13,4 +15,19 @@ export const BALLOT_PATH = "/#vote";
 // The absolute ballot link members share: the site URL plus BALLOT_PATH.
 export function ballotUrl(env?: Record<string, string | undefined>): string {
   return siteUrl(env) + BALLOT_PATH;
+}
+
+/** Where people reach Kindling: questions, removal and data deletion requests, abuse reports. */
+export const CONTACT_ISSUES_URL = "https://github.com/Robertg761/Kindling/issues";
+
+/** KINDLING_CONTACT_EMAIL, trimmed, or null when it's unset or doesn't look like an email. */
+export function contactEmail(env: Record<string, string | undefined> = process.env): string | null {
+  const value = env.KINDLING_CONTACT_EMAIL?.trim();
+  return value && EMAIL_RE.test(value) ? value : null;
+}
+
+/** The main way to reach Kindling: the contact email when set, else the GitHub issues page. */
+export function contactLink(env?: Record<string, string | undefined>): { label: string; href: string } {
+  const email = contactEmail(env);
+  return email ? { label: email, href: `mailto:${email}` } : { label: "Kindling's GitHub issues", href: CONTACT_ISSUES_URL };
 }

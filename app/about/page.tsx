@@ -30,12 +30,12 @@ export default function AboutPage() {
             <strong>Vote.</strong> Subscriptions open soon. Until then it&apos;s a practice round: any signed-in member
             whose GitHub account is at least {MIN_ACCOUNT_AGE_DAYS} days old gets one vote a month and can change it until
             the vote closes. The most-voted project becomes the month&apos;s Pick, with no prize money. Once subscriptions
-            open, only subscribers vote.
+            open, only subscribers vote. Practice votes don&apos;t carry over, so you&apos;ll need to vote again then.
           </li>
         ) : (
           <li>
             <strong>Vote.</strong> Subscribers get one vote a month and can change it until the month ends. Every vote
-            counts the same no matter how much you pay. Paying is also what keeps bots and vote farms out.
+            counts the same no matter how much you pay. Paying is also what keeps bots and vote farms out. Votes from the practice round never count toward a prize.
           </li>
         )}
         <li>
@@ -86,7 +86,13 @@ export default function AboutPage() {
       <p>
         When you sign in, GitHub asks you to let Kindling read your email address. Kindling doesn&apos;t store it in its database. The only
         emails Kindling keeps are for contacting a Pick that won a prize: the project owner&apos;s public GitHub email, or
-        one the operator adds.
+        one the operator adds. The <Link href="/privacy">privacy page</Link> has the details.
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        Questions, a project you want taken off the ballot, or something that looks like abuse? See the{" "}
+        <Link href="/contact">contact page</Link>.
       </p>
     </article>
   );

@@ -44,7 +44,7 @@ export default async function ProjectPage({ params, searchParams }: Props) {
   const [pickRows, votes, myVote, closed, onBallot] = await Promise.all([
     getPicksForProject(db, project.id),
     getVoteCount(db, project.id, month, voterSlugs),
-    user ? getUserVote(db, user.id, month) : null,
+    user ? getUserVote(db, user.id, month, { practice: !collectiveSlug() }) : null,
     isVoteClosed(db, month),
     isOnBallot(db, project, month),
   ]);

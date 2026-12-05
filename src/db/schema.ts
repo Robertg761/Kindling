@@ -76,6 +76,8 @@ export const votes = pgTable(
       .references(() => projects.id, { onDelete: "cascade" }),
     month: varchar("month", { length: 7 }).notNull(),
     reason: varchar("reason", { length: 140 }),
+    /** Cast in a Practice round. Practice votes never count toward a paid Pick. */
+    practice: boolean("practice").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

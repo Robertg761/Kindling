@@ -62,7 +62,7 @@ async function decemberVote() {
   const res = await nominate(db, { userId: voter.id, repo: fakeRepo("spark"), now: new Date("2026-12-02T00:00:00Z") });
   if (!res.ok) throw new Error(res.reason);
   await setProjectStatus(db, res.value.project.id, "approved", new Date("2026-12-02T00:00:00Z"));
-  const vote = await castVote(db, { user: voter, projectId: res.value.project.id, now: new Date("2026-12-10T00:00:00Z"), eligible: true });
+  const vote = await castVote(db, { user: voter, projectId: res.value.project.id, now: new Date("2026-12-10T00:00:00Z"), eligible: true, practice: false });
   if (!vote.ok) throw new Error(vote.reason);
   return db;
 }
@@ -110,7 +110,7 @@ describe("close-month cron across the new year", () => {
     const res = await nominate(db, { userId: voter.id, repo: fakeRepo("spark"), now: new Date("2026-12-02T00:00:00Z") });
     if (!res.ok) throw new Error(res.reason);
     await setProjectStatus(db, res.value.project.id, "approved", new Date("2026-12-02T00:00:00Z"));
-    const vote = await castVote(db, { user: voter, projectId: res.value.project.id, now: new Date("2026-12-31T23:59:59Z"), eligible: true });
+    const vote = await castVote(db, { user: voter, projectId: res.value.project.id, now: new Date("2026-12-31T23:59:59Z"), eligible: true, practice: false });
     if (!vote.ok) throw new Error(vote.reason);
     return { db, voter, projectId: res.value.project.id };
   }
@@ -138,7 +138,7 @@ describe("close-month cron across the new year", () => {
 
   it("stores a vote cast at 00:00 UTC on 1 January 2027 as a January 2027 vote", async () => {
     const { db, voter, projectId } = await lastSecondDecemberVote();
-    const vote = await castVote(db, { user: voter, projectId, now: new Date("2027-01-01T00:00:00Z"), eligible: true });
+    const vote = await castVote(db, { user: voter, projectId, now: new Date("2027-01-01T00:00:00Z"), eligible: true, practice: false });
     expect(vote.ok).toBe(true);
     expect((await db.select().from(votes)).map((v) => v.month).sort()).toEqual(["2026-12", "2027-01"]);
   });

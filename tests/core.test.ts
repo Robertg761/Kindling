@@ -13,6 +13,7 @@ import {
   getHallOfFame,
   getProjectBySlug,
   getUserVote,
+  getVoteCount,
   getVoteReasons,
   isOnBallot,
   nominate,
@@ -63,8 +64,8 @@ describe("voting", () => {
     const a = await mkProject("a", u.id);
     const b = await mkProject("b", u.id);
     const now = at("2026-11-15T00:00:00Z");
-    expect((await castVote(db, { user: u, projectId: a.id, reason: "  great   docs ", now, eligible: true })).ok).toBe(true);
-    expect((await castVote(db, { user: u, projectId: b.id, now, eligible: true })).ok).toBe(true);
+    expect((await castVote(db, { user: u, projectId: a.id, reason: "  great   docs ", now, eligible: true, practice: false })).ok).toBe(true);
+    expect((await castVote(db, { user: u, projectId: b.id, now, eligible: true, practice: false })).ok).toBe(true);
     const vote = await getUserVote(db, u.id, "2026-11");
     expect(vote?.projectId).toBe(b.id);
     const ballot = await getBallot(db, "2026-11");
@@ -89,12 +90,12 @@ describe("voting", () => {
     const u = await mkUser(1);
     const pending = await mkProject("pending", u.id, false);
     const a = await mkProject("a", u.id);
-    expect((await castVote(db, { user: young, projectId: a.id, now, eligible: "Subscribe to vote." })).ok).toBe(false);
-    expect((await castVote(db, { user: u, projectId: pending.id, now, eligible: true })).ok).toBe(false);
-    await castVote(db, { user: u, projectId: a.id, now, eligible: true });
+    expect((await castVote(db, { user: young, projectId: a.id, now, eligible: "Subscribe to vote.", practice: false })).ok).toBe(false);
+    expect((await castVote(db, { user: u, projectId: pending.id, now, eligible: true, practice: false })).ok).toBe(false);
+    await castVote(db, { user: u, projectId: a.id, now, eligible: true, practice: false });
     await closeVoting(db, "2026-11", null);
     const other = await mkUser(3);
-    expect((await castVote(db, { user: other, projectId: a.id, now, eligible: true })).ok).toBe(false);
+    expect((await castVote(db, { user: other, projectId: a.id, now, eligible: true, practice: false })).ok).toBe(false);
   });
 });
 
@@ -104,9 +105,9 @@ describe("closing the month", () => {
     const [u1, u2, u3] = await Promise.all([mkUser(1), mkUser(2), mkUser(3)]);
     const a = await mkProject("a", u1.id);
     const b = await mkProject("b", u1.id);
-    await castVote(db, { user: u1, projectId: a.id, now: at("2026-11-03T00:00:00Z"), eligible: true });
-    await castVote(db, { user: u2, projectId: b.id, reason: "saved my weekend", now: at("2026-11-04T00:00:00Z"), eligible: true });
-    await castVote(db, { user: u3, projectId: b.id, now: at("2026-11-05T00:00:00Z"), eligible: true });
+    await castVote(db, { user: u1, projectId: a.id, now: at("2026-11-03T00:00:00Z"), eligible: true, practice: false });
+    await castVote(db, { user: u2, projectId: b.id, reason: "saved my weekend", now: at("2026-11-04T00:00:00Z"), eligible: true, practice: false });
+    await castVote(db, { user: u3, projectId: b.id, now: at("2026-11-05T00:00:00Z"), eligible: true, practice: false });
 
     const result = await closeVoting(db, "2026-11", null);
     expect(result.status).toBe("closed");
@@ -135,10 +136,10 @@ describe("closing the month", () => {
     const [u1, u2, u3, u4] = await Promise.all([mkUser(1), mkUser(2), mkUser(3), mkUser(4)]);
     const a = await mkProject("a", u1.id);
     const b = await mkProject("b", u1.id);
-    await castVote(db, { user: u1, projectId: b.id, now: at("2026-11-03T00:00:00Z"), eligible: true });
-    await castVote(db, { user: u2, projectId: b.id, now: at("2026-11-04T00:00:00Z"), eligible: true });
-    await castVote(db, { user: u3, projectId: a.id, now: at("2026-11-05T00:00:00Z"), eligible: true });
-    await castVote(db, { user: u4, projectId: a.id, now: at("2026-11-06T00:00:00Z"), eligible: true });
+    await castVote(db, { user: u1, projectId: b.id, now: at("2026-11-03T00:00:00Z"), eligible: true, practice: false });
+    await castVote(db, { user: u2, projectId: b.id, now: at("2026-11-04T00:00:00Z"), eligible: true, practice: false });
+    await castVote(db, { user: u3, projectId: a.id, now: at("2026-11-05T00:00:00Z"), eligible: true, practice: false });
+    await castVote(db, { user: u4, projectId: a.id, now: at("2026-11-06T00:00:00Z"), eligible: true, practice: false });
     const result = await closeVoting(db, "2026-11", null);
     expect(result.status === "closed" && result.winners[0].project.name).toBe("b");
   });
@@ -147,16 +148,16 @@ describe("closing the month", () => {
     const { db, mkUser, mkProject } = await setup();
     const u = await mkUser(1);
     const a = await mkProject("a", u.id);
-    await castVote(db, { user: u, projectId: a.id, now: at("2026-11-03T00:00:00Z"), eligible: true });
+    await castVote(db, { user: u, projectId: a.id, now: at("2026-11-03T00:00:00Z"), eligible: true, practice: false });
     const practice = await closeVoting(db, "2026-11", null);
     expect(practice.status === "closed" && practice.winners[0].amountCents).toBe(0);
     expect((await getBallot(db, "2026-12")).map((p) => p.name)).toEqual(["a"]);
 
-    await castVote(db, { user: u, projectId: a.id, now: at("2026-12-03T00:00:00Z"), eligible: true });
+    await castVote(db, { user: u, projectId: a.id, now: at("2026-12-03T00:00:00Z"), eligible: true, practice: false });
     const paid = await closeVoting(db, "2026-12", { balanceCents: 20_000, netReceivedCents: 0 });
     expect(paid.status === "closed" && paid.winners.map((w) => [w.project.name, w.amountCents])).toEqual([["a", 20_000]]);
     expect(await getBallot(db, "2027-01")).toEqual([]);
-    expect((await castVote(db, { user: u, projectId: a.id, now: at("2027-01-03T00:00:00Z"), eligible: true })).ok).toBe(false);
+    expect((await castVote(db, { user: u, projectId: a.id, now: at("2027-01-03T00:00:00Z"), eligible: true, practice: false })).ok).toBe(false);
 
     // Back after 12 vote months: the December 2026 winner returns for the December 2027 vote.
     expect(await getBallot(db, "2027-11")).toEqual([]);
@@ -169,7 +170,7 @@ describe("closing the month", () => {
     const a = await mkProject("a", u.id);
     const empty = await closeVoting(db, "2026-10", null);
     expect(empty.status === "closed" && empty.winners.length).toBe(0);
-    await castVote(db, { user: u, projectId: a.id, now: at("2026-11-03T00:00:00Z"), eligible: true });
+    await castVote(db, { user: u, projectId: a.id, now: at("2026-11-03T00:00:00Z"), eligible: true, practice: false });
     await setProjectStatus(db, a.id, "removed", at("2026-11-04T00:00:00Z"));
     const removed = await closeVoting(db, "2026-11", null);
     expect(removed.status === "closed" && removed.winners.length).toBe(0);
@@ -182,7 +183,7 @@ describe("ballot eligibility for one project", () => {
     const { db, mkUser, mkProject } = await setup();
     const u = await mkUser(1);
     const a = await mkProject("a", u.id);
-    await castVote(db, { user: u, projectId: a.id, now: at(`${voteMonth}-03T00:00:00Z`), eligible: true });
+    await castVote(db, { user: u, projectId: a.id, now: at(`${voteMonth}-03T00:00:00Z`), eligible: true, practice: false });
     await closeVoting(db, voteMonth, paid ? { balanceCents: 20_000, netReceivedCents: 0 } : null);
     return { db, project: (await getProjectBySlug(db, a.owner, a.name))! };
   }
@@ -236,7 +237,7 @@ describe("funded months", () => {
   async function votesFor(ctx: Awaited<ReturnType<typeof ballot>>, projectIndex: number, count: number, day: number, base: number) {
     for (let v = 0; v < count; v++) {
       const u = await ctx.mkUser(base + v);
-      await castVote(ctx.db, { user: u, projectId: ctx.projects[projectIndex].id, now: at(`2026-11-${String(day).padStart(2, "0")}T00:00:00Z`), eligible: true });
+      await castVote(ctx.db, { user: u, projectId: ctx.projects[projectIndex].id, now: at(`2026-11-${String(day).padStart(2, "0")}T00:00:00Z`), eligible: true, practice: false });
     }
   }
 
@@ -271,7 +272,7 @@ describe("funded months", () => {
 
     // December: the $200 prize hasn't left the collective yet, so the balance still includes it.
     const userDec = await ctx.mkUser(5000);
-    await castVote(ctx.db, { user: userDec, projectId: ctx.projects[1].id, now: at("2026-12-02T00:00:00Z"), eligible: true });
+    await castVote(ctx.db, { user: userDec, projectId: ctx.projects[1].id, now: at("2026-12-02T00:00:00Z"), eligible: true, practice: false });
     const dec = await closeVoting(ctx.db, "2026-12", { balanceCents: 41_000, netReceivedCents: 20_000 });
     // 41,000 - 20,000 owed - 1,000 share = 20,000: exactly one winner.
     expect(dec.status === "closed" && dec.winners.map((w) => w.project.name)).toEqual(["p1"]);
@@ -322,9 +323,9 @@ describe("subscriber-only counting", () => {
     const a = await mkProject("a", sub.id);
     const b = await mkProject("b", sub.id);
     const now = at("2026-11-10T00:00:00Z");
-    await castVote(db, { user: sub, projectId: a.id, now, eligible: true });
-    await castVote(db, { user: lapsed, projectId: b.id, now, eligible: true });
-    await castVote(db, { user: never, projectId: b.id, now, eligible: true });
+    await castVote(db, { user: sub, projectId: a.id, now, eligible: true, practice: false });
+    await castVote(db, { user: lapsed, projectId: b.id, now, eligible: true, practice: false });
+    await castVote(db, { user: never, projectId: b.id, now, eligible: true, practice: false });
 
     const ballot = await getBallot(db, "2026-11", ["SUB"]);
     expect(ballot.map((p) => [p.name, p.votes])).toEqual([["a", 1], ["b", 0]]);
@@ -332,5 +333,75 @@ describe("subscriber-only counting", () => {
 
     const res = await closeVoting(db, "2026-11", { balanceCents: 20_000, netReceivedCents: 0 }, ["sub"]);
     expect(res.status === "closed" && res.winners.map((w) => [w.project.name, w.voteCount])).toEqual([["a", 1]]);
+  });
+});
+
+describe("practice votes in money mode", () => {
+  // A subscriber who voted in the practice round, and one who voted once money mode was on.
+  async function mixed() {
+    const ctx = await setup();
+    const { linkOpenCollective } = await import("@/lib/core");
+    const early = await ctx.mkUser(1);
+    const paying = await ctx.mkUser(2);
+    await linkOpenCollective(ctx.db, early.id, "early", at("2026-11-01T00:00:00Z"));
+    await linkOpenCollective(ctx.db, paying.id, "paying", at("2026-11-01T00:00:00Z"));
+    const a = await ctx.mkProject("a", early.id);
+    const b = await ctx.mkProject("b", early.id);
+    await castVote(ctx.db, { user: early, projectId: a.id, now: at("2026-11-05T00:00:00Z"), eligible: true, practice: true });
+    await castVote(ctx.db, { user: paying, projectId: b.id, now: at("2026-11-20T00:00:00Z"), eligible: true, practice: false });
+    return { ...ctx, early, paying, a, b, subscribers: ["early", "paying"] };
+  }
+
+  it("leaves a subscriber's practice vote out of the money-mode ballot", async () => {
+    const { db, subscribers } = await mixed();
+    const ballot = await getBallot(db, "2026-11", subscribers);
+    expect(ballot.map((p) => [p.name, p.votes])).toEqual([["b", 1], ["a", 0]]);
+  });
+
+  it("leaves a subscriber's practice vote out of the paid Picks at closing", async () => {
+    const { db, subscribers } = await mixed();
+    // $400 pot: room for two winners, but only b has a vote that counts.
+    const res = await closeVoting(db, "2026-11", { balanceCents: 42_200, netReceivedCents: 0 }, subscribers);
+    expect(res.status === "closed" && res.winners.map((w) => [w.project.name, w.voteCount])).toEqual([["b", 1]]);
+  });
+
+  it("leaves practice votes out of a project's money-mode count", async () => {
+    const { db, a, b, subscribers } = await mixed();
+    expect(await getVoteCount(db, a.id, "2026-11", subscribers)).toBe(0);
+    expect(await getVoteCount(db, b.id, "2026-11", subscribers)).toBe(1);
+  });
+
+  it("counts every vote, practice or not, in a Practice round", async () => {
+    const { db, a } = await mixed();
+    expect((await getBallot(db, "2026-11", null)).map((p) => [p.name, p.votes])).toEqual([["a", 1], ["b", 1]]);
+    expect(await getVoteCount(db, a.id, "2026-11", null)).toBe(1);
+    const res = await closeVoting(db, "2026-11", null);
+    expect(res.status === "closed" && res.winners.map((w) => w.project.name)).toEqual(["a"]);
+  });
+
+  it("counts a practice voter once they vote again in money mode", async () => {
+    const { db, early, a, subscribers } = await mixed();
+    await castVote(db, { user: early, projectId: a.id, now: at("2026-11-21T00:00:00Z"), eligible: true, practice: false });
+    expect((await getUserVote(db, early.id, "2026-11"))?.practice).toBe(false);
+    expect((await getBallot(db, "2026-11", subscribers)).map((p) => [p.name, p.votes])).toEqual([["a", 1], ["b", 1]]);
+  });
+
+  it("lets a practice voter withdraw their vote", async () => {
+    const { db, early } = await mixed();
+    expect((await withdrawVote(db, { userId: early.id, now: at("2026-11-22T00:00:00Z") })).ok).toBe(true);
+    expect(await getUserVote(db, early.id, "2026-11")).toBeNull();
+  });
+
+  it("doesn't show a practice vote as the member's vote once money mode is on", async () => {
+    const { db, early, paying, a } = await mixed();
+    expect(await getUserVote(db, early.id, "2026-11", { practice: false })).toBeNull();
+    expect((await getUserVote(db, early.id, "2026-11", { practice: true }))?.projectId).toBe(a.id);
+    expect(await getUserVote(db, paying.id, "2026-11", { practice: false })).not.toBeNull();
+  });
+
+  it("never pays a Pick from practice votes, even when no subscriber list is passed", async () => {
+    const { db } = await mixed();
+    const res = await closeVoting(db, "2026-11", { balanceCents: 42_200, netReceivedCents: 0 });
+    expect(res.status === "closed" && res.winners.map((w) => w.project.name)).toEqual(["b"]);
   });
 });
