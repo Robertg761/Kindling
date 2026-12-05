@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BALLOT_PATH, CONTACT_ISSUES_URL, SHARE_DESCRIPTION, ballotUrl, contactEmail, contactLink, siteUrl } from "@/lib/site";
+import { BALLOT_PATH, CONTACT_ISSUES_URL, SHARE_DESCRIPTION, ballotUrl, contactEmail, contactLink, footerMoneyLine, siteDescription, siteUrl } from "@/lib/site";
 
 describe("siteUrl", () => {
   it("falls back to kindlingoss.org", () => {
@@ -61,5 +61,30 @@ describe("contactLink", () => {
       label: "hello@kindlingoss.org",
       href: "mailto:hello@kindlingoss.org",
     });
+  });
+});
+
+describe("footerMoneyLine", () => {
+  it("says the fiscal host application is pending until money mode is on", () => {
+    expect(footerMoneyLine(false)).toBe(
+      "Once our fiscal host application is approved, subscriber money will be held and paid out by Open Collective, in public. Kindling keeps 5% after fees.",
+    );
+  });
+
+  it("says Open Collective holds the money once money mode is on", () => {
+    expect(footerMoneyLine(true)).toBe(
+      "Subscriber money is held and paid out by Open Collective, in public. Kindling keeps 5% after fees.",
+    );
+  });
+});
+
+describe("siteDescription", () => {
+  it("does not claim payouts are live during the practice round", () => {
+    expect(siteDescription(false)).toContain("applying for a fiscal host");
+    expect(siteDescription(false).toLowerCase()).not.toContain("paid out in the open through open collective");
+  });
+
+  it("names Open Collective payouts once money mode is on", () => {
+    expect(siteDescription(true)).toContain("paid out in the open through Open Collective");
   });
 });

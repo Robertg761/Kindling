@@ -150,8 +150,10 @@ function Intro({ firstPick }: { firstPick?: string }) {
     <section className="intro">
       <h1>One open‑source project a month, picked by the people who use it.</h1>
       <p>
-        Subscribers pay into a shared pot and vote once a month. Every $200 in the pot picks another winner, paid out in
-        the open through Open Collective.
+        Subscribers pay into a shared pot and vote once a month. Every $200 in the pot picks another
+        winner{collectiveSlug()
+          ? ", paid out in the open through Open Collective."
+          : ". Once our fiscal host application is approved, prizes will be paid out in the open through Open Collective."}
         {firstPick && ` The first pick is announced on ${firstPick}.`}
       </p>
     </section>

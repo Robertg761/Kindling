@@ -13,8 +13,15 @@ export default function AboutPage() {
     <article className="prose">
       <h1>How Kindling works</h1>
       <p className="lede">
-        Subscribers pay into a shared pot and vote once a month on which open-source projects should get it. Open
-        Collective holds the money and pays the winners, so every dollar in and out is public.
+        Subscribers pay into a shared pot and vote once a month on which open-source projects should get it.{" "}
+        {practice ? (
+          <>
+            Once our fiscal host application is approved, Open Collective will hold the money and pay the winners, so
+            every dollar in and out is public.
+          </>
+        ) : (
+          <>Open Collective holds the money and pays the winners, so every dollar in and out is public.</>
+        )}
       </p>
 
       <h2>Every month</h2>
@@ -45,15 +52,23 @@ export default function AboutPage() {
           its vote count first wins.
         </li>
         <li>
-          <strong>Pay out.</strong> Each winner gets an email and {formatUsd(PRIZE_CENTS)} through Open Collective: straight into its own collective if it has one, or as a payment it accepts there. It stays
-          on Kindling&apos;s past picks. Winners sit out the next 12 months so the prize keeps moving around.
+          <strong>Pay out.</strong>{" "}
+          {practice
+            ? "Once subscriptions open and our fiscal host application is approved, each winner gets an email and "
+            : "Each winner gets an email and "}
+          {formatUsd(PRIZE_CENTS)} through Open Collective: straight into its own collective if it has one, or as a
+          payment it accepts there. It stays on Kindling&apos;s past picks. Winners sit out the next 12 months so the prize
+          keeps moving around.
         </li>
       </ol>
 
       <h2>Where your {formatUsd(BASE_PRICE_CENTS)} goes</h2>
       <p>
-        A subscription is {formatUsd(BASE_PRICE_CENTS)} a month (US dollars), or more if you choose. Card processing and the
-        fiscal host&apos;s fee come off first, as they do for any project on Open Collective. Of what&apos;s left, Kindling
+        {practice
+          ? "Once subscriptions open and our fiscal host application is approved, a subscription is "
+          : "A subscription is "}
+        {formatUsd(BASE_PRICE_CENTS)} a month (US dollars), or more if you choose. Card processing and the fiscal
+        host&apos;s fee come off first, as they do for any project on Open Collective. Of what&apos;s left, Kindling
         keeps {OPERATOR_SHARE_PERCENT}% to pay for hosting, maintenance and getting the word out. It&apos;s paid as a
         public expense each month, so you can see exactly what it was. The other {100 - OPERATOR_SHARE_PERCENT}% is the
         pot.
@@ -80,8 +95,11 @@ export default function AboutPage() {
       <h2>What Kindling stores</h2>
       <p>
         Your GitHub username, avatar, numeric ID and account creation date, the Open Collective profile you link, and your
-        nominations and votes. Vote reasons you write are shown publicly on the project&apos;s page. Payment details stay
-        with Open Collective.
+        nominations and votes. If a project becomes a Pick, the reasons voters left are shown on the site with each
+        voter&apos;s GitHub username and avatar. Votes without a reason aren&apos;t shown by name.{" "}
+        {practice
+          ? "Kindling never sees payment details. Once our fiscal host application is approved, those stay with Open Collective."
+          : "Payment details stay with Open Collective."}
       </p>
       <p>
         When you sign in, GitHub asks you to let Kindling read your email address. Kindling doesn&apos;t store it in its database. The only

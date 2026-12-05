@@ -93,10 +93,12 @@ export default async function SubscribePage() {
 
       <h2>Where the money goes</h2>
       <p>
-        Card processing and the fiscal host&apos;s fee come off first. Kindling keeps {OPERATOR_SHARE_PERCENT}% of what&apos;s
-        left to cover hosting and running the site, paid as a public expense. Everything else is the pot. Each month,
-        every {formatUsd(PRIZE_CENTS)} in it becomes a prize for one of the top-voted projects, and anything under{" "}
-        {formatUsd(PRIZE_CENTS)} rolls over.{" "}
+        {slug
+          ? "Card processing and the fiscal host's fee come off first. "
+          : "Once our fiscal host application is approved and subscriptions open, card processing and the fiscal host's fee come off first. "}
+        Kindling keeps {OPERATOR_SHARE_PERCENT}% of what&apos;s left to cover hosting and running the site, paid as a
+        public expense. Everything else is the pot. Each month, every {formatUsd(PRIZE_CENTS)} in it becomes a prize for
+        one of the top-voted projects, and anything under {formatUsd(PRIZE_CENTS)} rolls over.{" "}
         {slug && (
           <>
             You can check every transaction on{" "}
