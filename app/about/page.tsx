@@ -30,12 +30,12 @@ export default function AboutPage() {
             <strong>Vote.</strong> Subscriptions open soon. Until then it&apos;s a practice round: any signed-in member
             whose GitHub account is at least {MIN_ACCOUNT_AGE_DAYS} days old gets one vote a month and can change it until
             the vote closes. The most-voted project becomes the month&apos;s Pick, with no prize money. Once subscriptions
-            open, only subscribers vote.
+            open, only subscribers vote. Practice votes don&apos;t carry over, so you&apos;ll need to vote again then.
           </li>
         ) : (
           <li>
             <strong>Vote.</strong> Subscribers get one vote a month and can change it until the month ends. Every vote
-            counts the same no matter how much you pay. Paying is also what keeps bots and vote farms out.
+            counts the same no matter how much you pay. Paying is also what keeps bots and vote farms out. Votes from the practice round never count toward a prize.
           </li>
         )}
         <li>

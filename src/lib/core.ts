@@ -186,10 +186,11 @@ export async function getBallot(db: Db, month: Month, voterSlugs?: string[] | nu
   return rows.map((r) => ({ ...r.project, votes: r.votes }));
 }
 
+/** With `voterSlugs` (money mode), only non-practice votes from those subscribers count. */
 function voterFilter(voterSlugs?: string[] | null) {
   if (!voterSlugs) return undefined;
   if (voterSlugs.length === 0) return sql`false`;
-  return inArray(sql`lower(${users.ocSlug})`, voterSlugs.map((s) => s.toLowerCase()));
+  return and(eq(votes.practice, false), inArray(sql`lower(${users.ocSlug})`, voterSlugs.map((s) => s.toLowerCase())));
 }
 
 export async function getVoteCount(db: Db, projectId: number, month: Month, voterSlugs?: string[] | null): Promise<number> {
@@ -201,11 +202,15 @@ export async function getVoteCount(db: Db, projectId: number, month: Month, vote
   return row?.n ?? 0;
 }
 
-export async function getUserVote(db: Db, userId: number, month: Month) {
+/**
+ * The member's vote this month. Outside a Practice round (`practice: false`) a practice vote
+ * doesn't count, so it isn't returned and the member can cast a real one.
+ */
+export async function getUserVote(db: Db, userId: number, month: Month, mode: { practice: boolean } = { practice: true }) {
   const [row] = await db
     .select()
     .from(votes)
-    .where(and(eq(votes.userId, userId), eq(votes.month, month)))
+    .where(and(eq(votes.userId, userId), eq(votes.month, month), mode.practice ? undefined : eq(votes.practice, false)))
     .limit(1);
   return row ?? null;
 }
@@ -217,11 +222,12 @@ export async function isVoteClosed(db: Db, month: Month): Promise<boolean> {
 
 /**
  * Records a vote. `eligible` is decided by the caller (subscriber check, or account age in
- * practice mode): pass true, or a sentence explaining why this member can't vote.
+ * practice mode): pass true, or a sentence explaining why this member can't vote. `practice`
+ * marks a vote cast in a Practice round, which never counts toward a paid Pick.
  */
 export async function castVote(
   db: Db,
-  input: { user: User; projectId: number; reason?: string | null; now: Date; eligible: true | string },
+  input: { user: User; projectId: number; reason?: string | null; now: Date; eligible: true | string; practice: boolean },
 ): Promise<Result<undefined>> {
   const { user, projectId, now } = input;
   const month = monthOf(now);
@@ -235,10 +241,10 @@ export async function castVote(
   const reason = input.reason?.trim().replace(/\s+/g, " ").slice(0, REASON_MAX) || null;
   await db
     .insert(votes)
-    .values({ userId: user.id, projectId, month, reason, createdAt: now, updatedAt: now })
+    .values({ userId: user.id, projectId, month, reason, practice: input.practice, createdAt: now, updatedAt: now })
     .onConflictDoUpdate({
       target: [votes.userId, votes.month],
-      set: { projectId, reason, updatedAt: now },
+      set: { projectId, reason, practice: input.practice, updatedAt: now },
     });
   return ok(undefined);
 }

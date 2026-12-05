@@ -76,8 +76,16 @@ export async function voteAction(_prev: FormState, formData: FormData): Promise<
   if (!Number.isInteger(projectId) || projectId <= 0) return { error: "That project isn't on the ballot." };
 
   const now = new Date();
-  const eligible = votingEligibility(user, await subscriptionStatus(user), now);
-  const result = await castVote(getDb(), { user, projectId, reason: String(formData.get("reason") ?? ""), now, eligible });
+  const status = await subscriptionStatus(user);
+  const eligible = votingEligibility(user, status, now);
+  const result = await castVote(getDb(), {
+    user,
+    projectId,
+    reason: String(formData.get("reason") ?? ""),
+    now,
+    eligible,
+    practice: status.kind === "practice",
+  });
   if (!result.ok) return { error: result.reason };
 
   const [project] = await getDb().select().from(projects).where(eq(projects.id, projectId)).limit(1);

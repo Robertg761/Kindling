@@ -60,7 +60,7 @@ async function fundedRound(projectsToWin: { name: string; owner?: string; oc?: s
   for (const [i, id] of ids.entries()) {
     const u = i === 0 ? voter : await upsertUser(db, { githubId: String(10 + i), login: `v${i}`, avatarUrl: null, githubCreatedAt: OLD });
     if (i > 0) await db.execute(`update users set oc_slug = 'v${i}' where id = ${u.id}`);
-    const r = await castVote(db, { user: u, projectId: id, now: new Date("2026-12-10T00:00:00Z"), eligible: true });
+    const r = await castVote(db, { user: u, projectId: id, now: new Date("2026-12-10T00:00:00Z"), eligible: true, practice: false });
     if (!r.ok) throw new Error(r.reason);
   }
   const outcome = await closeVoting(db, "2026-12", { balanceCents: 100_000, netReceivedCents: 0 }, ["voter", ...ids.map((_, i) => `v${i}`)]);
@@ -161,7 +161,7 @@ describe("notifyWinners", () => {
     const u = await upsertUser(db, { githubId: "1", login: "v", avatarUrl: null, githubCreatedAt: OLD });
     const res = await nominate(db, { userId: null, repo: fakeRepo("practice"), now: new Date("2026-11-02T00:00:00Z"), status: "approved" });
     if (!res.ok) throw new Error(res.reason);
-    await castVote(db, { user: u, projectId: res.value.project.id, now: new Date("2026-11-10T00:00:00Z"), eligible: true });
+    await castVote(db, { user: u, projectId: res.value.project.id, now: new Date("2026-11-10T00:00:00Z"), eligible: true, practice: false });
     await closeVoting(db, "2026-11", null);
     const { deps, sent } = fakeDeps();
     await notifyWinners(db, new Date("2026-12-01T00:05:00Z"), deps);

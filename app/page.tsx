@@ -39,7 +39,7 @@ export default async function Home() {
     getCurrentUser(),
     isVoteClosed(db, month),
   ]);
-  const myVote = user ? await getUserVote(db, user.id, month) : null;
+  const myVote = user ? await getUserVote(db, user.id, month, { practice: !collectiveSlug() }) : null;
   const reasonsByPick = await Promise.all(picks.map((p) => getVoteReasons(db, p.projectId, p.voteMonth, picks.length > 1 ? 2 : 6)));
   const totalVotes = ballot.reduce((sum, p) => sum + p.votes, 0);
   const status = user ? await subscriptionStatus(user) : null;

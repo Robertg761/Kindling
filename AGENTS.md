@@ -34,3 +34,4 @@ Decisions made during the first build that the spec didn't cover. Robert should 
 - **Months with no winners** keep the previous Picks featured on the home page.
 - **Proving an Open Collective profile:** members add their GitHub link to their OC profile, and Kindling checks it before linking.
 - **Paying winners** (Robert, Nov 29): no claim form. Each prize Pick gets a "you won" email (owner's public GitHub email, or one the operator types in /admin). The operator presses "Send prize": a Pick whose FUNDING.yml collective is on Kindling's host gets a contribution from Kindling's balance (paid at once); everyone else gets an invited expense with the amount locked. The daily cron approves submitted prize expenses and marks them paid when the host pays. "Mark paid" stays as the manual fallback.
+- **Practice votes** never count toward a paid pick; only subscribers vote in money mode. (Robert, Dec 5)
