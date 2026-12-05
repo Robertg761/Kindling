@@ -53,7 +53,7 @@ describe("contactEmail", () => {
 describe("contactLink", () => {
   it("points at the repo's GitHub issues when no email is set", () => {
     expect(CONTACT_ISSUES_URL).toBe("https://github.com/Robertg761/Kindling/issues");
-    expect(contactLink({})).toEqual({ label: "Open a GitHub issue", href: CONTACT_ISSUES_URL });
+    expect(contactLink({})).toEqual({ label: "Kindling's GitHub issues", href: CONTACT_ISSUES_URL });
   });
 
   it("is a mailto: link when the email is set", () => {

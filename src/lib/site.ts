@@ -29,5 +29,5 @@ export function contactEmail(env: Record<string, string | undefined> = process.e
 /** The main way to reach Kindling: the contact email when set, else the GitHub issues page. */
 export function contactLink(env?: Record<string, string | undefined>): { label: string; href: string } {
   const email = contactEmail(env);
-  return email ? { label: email, href: `mailto:${email}` } : { label: "Open a GitHub issue", href: CONTACT_ISSUES_URL };
+  return email ? { label: email, href: `mailto:${email}` } : { label: "Kindling's GitHub issues", href: CONTACT_ISSUES_URL };
 }

@@ -308,6 +308,7 @@ export type CloseOutcome =
  *
  * Only votes from current subscribers count when funded (pass their Open Collective slugs), so
  * a lapsed subscription, or a vote cast in practice mode by someone who never subscribed, doesn't.
+ * Practice votes never count toward a paid Pick.
  *
  * With funding (the Open Collective snapshot at closing time), every $200 left in the pot after
  * money already owed and the operator's 5% becomes one winner, taken from the top of the vote.
@@ -345,6 +346,7 @@ export async function closeVoting(
               and(
                 eq(votes.month, voteMonth),
                 voterFilter(money ? voterSlugs : null),
+                money ? eq(votes.practice, false) : undefined,
                 eq(projects.status, "approved"),
                 excluded.length ? notInArray(votes.projectId, excluded) : undefined,
               ),

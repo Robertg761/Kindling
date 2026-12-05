@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MIN_ACCOUNT_AGE_DAYS, REASON_MAX } from "@/lib/core";
+import { contactLink } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Privacy" };
 
 export default function PrivacyPage() {
+  const contact = contactLink();
   return (
     <article className="prose">
       <h1>Privacy</h1>
@@ -81,13 +83,13 @@ export default function PrivacyPage() {
 
       <h2>Deleting your data</h2>
       <p>
-        You can change or withdraw your vote any time before the month closes. To delete your account, ask through the{" "}
-        <Link href="/contact">contact page</Link>. That deletes your account and all your votes. Projects you nominated
+        You can change or withdraw your vote any time before the month closes. To delete your account, ask through{" "}
+        <a href={contact.href}>{contact.label}</a>. That deletes your account and all your votes. Projects you nominated
         stay on the site but are no longer linked to you, and past Picks and their vote counts stay as public results.
       </p>
       <p>
-        GitHub issues are public, so don&apos;t include anything private in one. If the contact page lists an email, use
-        that instead.
+        GitHub issues are public, so don&apos;t include anything private in one. The{" "}
+        <Link href="/contact">contact page</Link> has more.
       </p>
 
       <h2>Changes</h2>

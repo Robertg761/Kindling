@@ -398,4 +398,10 @@ describe("practice votes in money mode", () => {
     expect((await getUserVote(db, early.id, "2026-11", { practice: true }))?.projectId).toBe(a.id);
     expect(await getUserVote(db, paying.id, "2026-11", { practice: false })).not.toBeNull();
   });
+
+  it("never pays a Pick from practice votes, even when no subscriber list is passed", async () => {
+    const { db } = await mixed();
+    const res = await closeVoting(db, "2026-11", { balanceCents: 42_200, netReceivedCents: 0 });
+    expect(res.status === "closed" && res.winners.map((w) => w.project.name)).toEqual(["b"]);
+  });
 });
