@@ -86,7 +86,13 @@ export default function AboutPage() {
       <p>
         When you sign in, GitHub asks you to let Kindling read your email address. Kindling doesn&apos;t store it in its database. The only
         emails Kindling keeps are for contacting a Pick that won a prize: the project owner&apos;s public GitHub email, or
-        one the operator adds.
+        one the operator adds. The <Link href="/privacy">privacy page</Link> has the details.
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        Questions, a project you want taken off the ballot, or something that looks like abuse? See the{" "}
+        <Link href="/contact">contact page</Link>.
       </p>
     </article>
   );
