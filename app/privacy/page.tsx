@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MIN_ACCOUNT_AGE_DAYS, REASON_MAX } from "@/lib/core";
+import { collectiveSlug } from "@/lib/opencollective";
 import { contactLink } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Privacy" };
 
 export default function PrivacyPage() {
   const contact = contactLink();
+  const funded = Boolean(collectiveSlug());
   return (
     <article className="prose">
       <h1>Privacy</h1>
@@ -73,8 +75,18 @@ export default function PrivacyPage() {
           <strong>GitHub</strong> handles sign-in and supplies project details. Avatars load from GitHub&apos;s servers.
         </li>
         <li>
-          <strong>Open Collective</strong> holds and pays out all the money. Kindling never sees your card or bank
-          details. It only reads the collective&apos;s balance, its subscriptions and the public profile you link.
+          <strong>Open Collective.</strong> Kindling never sees your card or bank details.{" "}
+          {funded ? (
+            <>
+              Open Collective holds and pays out all the money. Kindling only reads the collective&apos;s balance, its
+              subscriptions and the public profile you link.
+            </>
+          ) : (
+            <>
+              Once our fiscal host application is approved, Open Collective will hold and pay out the money. Kindling
+              only reads the collective&apos;s balance, its subscriptions and the public profile you link.
+            </>
+          )}
         </li>
         <li>
           <strong>Resend</strong> sends the &ldquo;you won&rdquo; emails.

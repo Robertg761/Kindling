@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { MIN_ACCOUNT_AGE_DAYS, WINNER_COOLDOWN_MONTHS } from "@/lib/core";
 import { BASE_PRICE_CENTS, formatUsd, PRIZE_CENTS } from "@/lib/money";
+import { collectiveSlug } from "@/lib/opencollective";
 
 export const metadata: Metadata = { title: "Terms" };
 
 export default function TermsPage() {
+  const funded = Boolean(collectiveSlug());
   return (
     <article className="prose">
       <h1>Terms</h1>
@@ -36,7 +38,10 @@ export default function TermsPage() {
       <h2>No guarantees</h2>
       <p>
         Kindling doesn&apos;t promise any payout, any size of pot, or that a given project will win. There are no prizes
-        during the practice round. Prizes are paid through Open Collective and depend on it and on the winner accepting.
+        during the practice round.{" "}
+        {funded
+          ? "Prizes are paid through Open Collective and depend on it and on the winner accepting."
+          : "Once our fiscal host application is approved, prizes will be paid through Open Collective and will depend on it and on the winner accepting."}
       </p>
 
       <h2>Fair use</h2>
@@ -53,8 +58,10 @@ export default function TermsPage() {
 
       <h2>Payments</h2>
       <p>
-        Kindling doesn&apos;t take payments. Subscriptions, refunds and prize payouts all go through Open Collective
-        and its fiscal host, under{" "}
+        Kindling doesn&apos;t take payments
+        {funded
+          ? ". Subscriptions, refunds and prize payouts all go through Open Collective and its fiscal host, under "
+          : ", and nothing on the site collects money today. Once our fiscal host application is approved, subscriptions, refunds and prize payouts will all go through Open Collective and its fiscal host, under "}
         <a href="https://opencollective.com/tos" target="_blank" rel="noopener noreferrer">
           Open Collective&apos;s terms
         </a>

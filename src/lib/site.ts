@@ -1,4 +1,6 @@
 import { EMAIL_RE } from "./github";
+import { OPERATOR_SHARE_PERCENT } from "./money";
+import { isFundingConfigured } from "./opencollective";
 
 /** The public URL of this site: NEXTAUTH_URL without trailing slashes, else the live site. */
 export function siteUrl(env: Record<string, string | undefined> = process.env): string {
@@ -30,4 +32,24 @@ export function contactEmail(env: Record<string, string | undefined> = process.e
 export function contactLink(env?: Record<string, string | undefined>): { label: string; href: string } {
   const email = contactEmail(env);
   return email ? { label: email, href: `mailto:${email}` } : { label: "Kindling's GitHub issues", href: CONTACT_ISSUES_URL };
+}
+
+/**
+ * Public copy about who holds subscriber money. It flips with money mode so the
+ * site can say "once our fiscal host application is approved" until the slug is set.
+ */
+export function footerMoneyLine(funded = isFundingConfigured()): string {
+  const share = `Kindling keeps ${OPERATOR_SHARE_PERCENT}% after fees.`;
+  return funded
+    ? `Subscriber money is held and paid out by Open Collective, in public. ${share}`
+    : `Once our fiscal host application is approved, subscriber money will be held and paid out by Open Collective, in public. ${share}`;
+}
+
+/** The site-wide meta description. Flips with money mode. */
+export function siteDescription(funded = isFundingConfigured()): string {
+  const lead =
+    "Subscribers pool $5 a month and vote on which open-source projects get it. Every $200 in the pot funds another Pick";
+  return funded
+    ? `${lead}, paid out in the open through Open Collective.`
+    : `${lead}. Kindling is applying for a fiscal host so prizes can be paid out in the open.`;
 }
